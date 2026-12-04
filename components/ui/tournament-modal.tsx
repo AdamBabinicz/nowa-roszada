@@ -17,7 +17,7 @@ import {
   Trophy,
   X,
 } from "lucide-react";
-import type { Messages } from "@/lib/translations";
+import type { Language, Messages } from "@/lib/translations";
 
 export type TournamentItem = Messages["tournaments"]["items"][number];
 
@@ -26,16 +26,55 @@ interface TournamentModalProps {
   isOpen: boolean;
   onClose: () => void;
   messages: Messages;
+  currentLanguage?: Language;
 }
+
+const MODAL_EXTRA_LABELS: Record<
+  Language,
+  {
+    perNotice: string;
+    seeReg: string;
+    groupA: string;
+    groupB: string;
+  }
+> = {
+  PL: {
+    perNotice: "Wg komunikatu",
+    seeReg: "Zgodnie z reg.",
+    groupA: "Zgłoś się: Grupa A (ChessArbiter)",
+    groupB: "Zgłoś się: Grupa B (ChessArbiter)",
+  },
+  EN: {
+    perNotice: "Per notice",
+    seeReg: "See regulations",
+    groupA: "Register: Group A (ChessArbiter)",
+    groupB: "Register: Group B (ChessArbiter)",
+  },
+  DE: {
+    perNotice: "Lt. Ausschreibung",
+    seeReg: "Lt. Turnierordnung",
+    groupA: "Anmeldung: Gruppe A (ChessArbiter)",
+    groupB: "Anmeldung: Gruppe B (ChessArbiter)",
+  },
+  HU: {
+    perNotice: "Kiírás szerint",
+    seeReg: "Szabályzat szerint",
+    groupA: "Jelentkezés: A csoport (ChessArbiter)",
+    groupB: "Jelentkezés: B csoport (ChessArbiter)",
+  },
+};
 
 export function TournamentModal({
   tournament,
   isOpen,
   onClose,
   messages: t,
+  currentLanguage = "PL",
 }: TournamentModalProps) {
   const [copied, setCopied] = useState(false);
   const [mounted, setMounted] = useState(false);
+
+  const extra = MODAL_EXTRA_LABELS[currentLanguage] ?? MODAL_EXTRA_LABELS.PL;
 
   // Bezpieczne pobranie tłumaczeń z fallbackami
   const m = t?.tournaments?.modal ?? {
@@ -336,7 +375,7 @@ export function TournamentModal({
                   <span>{m.paceLabel}</span>
                 </div>
                 <div className="mt-1 text-xs font-bold text-foreground sm:text-sm">
-                  {tournament.pace || "Wg komunikatu"}
+                  {tournament.pace || extra.perNotice}
                 </div>
               </div>
 
@@ -346,7 +385,7 @@ export function TournamentModal({
                   <span>{m.roundsLabel}</span>
                 </div>
                 <div className="mt-1 text-xs font-bold text-foreground sm:text-sm">
-                  {tournament.rounds || "Wg komunikatu"}
+                  {tournament.rounds || extra.perNotice}
                 </div>
               </div>
 
@@ -356,7 +395,7 @@ export function TournamentModal({
                   <span>{m.feeLabel}</span>
                 </div>
                 <div className="mt-1 text-xs font-bold text-foreground sm:text-sm">
-                  {tournament.entryFee || "Zgodnie z reg."}
+                  {tournament.entryFee || extra.seeReg}
                 </div>
               </div>
 
@@ -382,7 +421,7 @@ export function TournamentModal({
                   rel="noopener noreferrer"
                   className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-5 py-3 text-xs font-bold text-white shadow-md transition-all hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 sm:text-sm"
                 >
-                  <span>Zgłoś się: Grupa A (ChessArbiter)</span>
+                  <span>{extra.groupA}</span>
                   <ExternalLink className="h-4 w-4" />
                 </a>
                 <a
@@ -391,7 +430,7 @@ export function TournamentModal({
                   rel="noopener noreferrer"
                   className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-amber-600 px-5 py-3 text-xs font-bold text-white shadow-md transition-all hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600 sm:text-sm"
                 >
-                  <span>Zgłoś się: Grupa B (ChessArbiter)</span>
+                  <span>{extra.groupB}</span>
                   <ExternalLink className="h-4 w-4" />
                 </a>
               </>

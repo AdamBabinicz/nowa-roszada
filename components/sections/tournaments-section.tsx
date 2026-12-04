@@ -2,21 +2,27 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { ArrowUpRight, Calendar, MapPin } from "lucide-react";
-import type { Messages } from "@/lib/translations";
+import type { Language, Messages } from "@/lib/translations";
 import {
   TournamentModal,
   type TournamentItem,
 } from "@/components/ui/tournament-modal";
 
 interface TournamentsSectionProps {
+  currentLanguage?: Language;
   messages: Messages;
 }
 
-export function TournamentsSection({ messages: t }: TournamentsSectionProps) {
+export function TournamentsSection({
+  currentLanguage = "PL",
+  messages: t,
+}: TournamentsSectionProps) {
   const [filter, setFilter] = useState<string>("ALL");
   const [activeTournament, setActiveTournament] =
     useState<TournamentItem | null>(null);
   const [dbTournaments, setDbTournaments] = useState<Record<string, any>>({});
+
+  const isPolish = currentLanguage === "PL";
 
   const filterOptions = [
     { label: t.tournaments.filterAll, key: "ALL" },
@@ -60,20 +66,36 @@ export function TournamentsSection({ messages: t }: TournamentsSectionProps) {
       const fromDb = item.id ? dbTournaments[item.id] : null;
       if (!fromDb) return item;
 
+      if (isPolish) {
+        return {
+          ...item,
+          title: fromDb.title || item.title,
+          location: fromDb.location || item.location,
+          judge: fromDb.judge || item.judge,
+          pace: fromDb.pace || item.pace,
+          rounds: fromDb.rounds || item.rounds,
+          entryFee: fromDb.entry_fee || item.entryFee,
+          registrationUrl: fromDb.registration_url || item.registrationUrl,
+          regulationsMarkdown:
+            fromDb.regulations_markdown || item.regulationsMarkdown,
+        };
+      }
+
+      // Dla EN / DE / HU zachowujemy tłumaczenia ze słownika, a z Neon bierzemy tylko brakujące pola
       return {
         ...item,
-        title: fromDb.title || item.title,
-        location: fromDb.location || item.location,
-        judge: fromDb.judge || item.judge,
-        pace: fromDb.pace || item.pace,
-        rounds: fromDb.rounds || item.rounds,
-        entryFee: fromDb.entry_fee || item.entryFee,
-        registrationUrl: fromDb.registration_url || item.registrationUrl,
+        title: item.title || fromDb.title,
+        location: item.location || fromDb.location,
+        judge: item.judge || fromDb.judge,
+        pace: item.pace || fromDb.pace,
+        rounds: item.rounds || fromDb.rounds,
+        entryFee: item.entryFee || fromDb.entry_fee,
+        registrationUrl: item.registrationUrl || fromDb.registration_url,
         regulationsMarkdown:
-          fromDb.regulations_markdown || item.regulationsMarkdown,
+          item.regulationsMarkdown || fromDb.regulations_markdown,
       };
     });
-  }, [t.tournaments.items, dbTournaments]);
+  }, [t.tournaments.items, dbTournaments, isPolish]);
 
   const filteredTournaments = useMemo(() => {
     if (filter === "ALL") return mergedTournaments;
@@ -253,6 +275,7 @@ export function TournamentsSection({ messages: t }: TournamentsSectionProps) {
         isOpen={Boolean(activeTournament)}
         onClose={handleCloseModal}
         messages={t}
+        currentLanguage={currentLanguage}
       />
     </section>
   );

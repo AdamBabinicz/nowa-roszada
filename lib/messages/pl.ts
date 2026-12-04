@@ -1,3 +1,259 @@
+export interface TournamentDictionaryItem {
+  id: string;
+  day: string;
+  month: string;
+  year: string;
+  title: string;
+  location: string;
+  category: string;
+  tag: string;
+  judge: string;
+  image?: string;
+  isFeatured: boolean;
+  pace?: string;
+  rounds?: string;
+  entryFee?: string;
+  registrationUrl?: string;
+  regulationsMarkdown?: string;
+}
+
+const tournamentItems: TournamentDictionaryItem[] = [
+  {
+    id: "turniej-kazimierza-2026",
+    day: "20",
+    month: "LUT",
+    year: "2026",
+    title: "IV Turniej Szachowy im. Świętego Kazimierza Patrona Radomia",
+    location: "Kamienica Deskurów · Rynek, Radom",
+    category: "memorial",
+    tag: "PATRON RADOMIA",
+    judge: "Marek Niedźwiecki (sędzia główny)",
+    image: "/jubileusz/5.avif",
+    isFeatured: true,
+    pace: "P'10 + 5'' na posunięcie",
+    rounds: "9 rund · system szwajcarski",
+    entryFee: "40 zł (zawodnicy UKS Roszada: 25 zł)",
+    registrationUrl: "http://www.chessarbiter.com",
+    regulationsMarkdown: `## 1. CEL ZAWODÓW
+- Uczczenie pamięci św. Kazimierza – patrona miasta Radomia.
+- Popularyzacja gry w szachy wśród dzieci, młodzieży i dorosłych mieszkańców regionu radomskiego.
+- Umożliwienie podwyższania rankingów szachowych.
+
+## 2. ORGANIZATOR
+- Uczniowski Klub Sportowy „ROSZADA” Radom.
+- Dyrektor Turnieju: Marek Niedźwiecki (tel. 502 147 317).
+
+## 3. TERMIN I MIEJSCE
+- Miejsce: Kamienica Deskurów, Rynek, Radom.
+- Potwierdzenie udziału i odprawa techniczna: do godz. 9:45.
+- Uroczyste otwarcie i runda I: godz. 10:00.
+
+## 4. WARUNKI UCZESTNICTWA I ZGŁOSZENIA
+Zgłoszenia przyjmowane są w serwisie ChessArbiter lub drogą mailową na adres klubu do wyczerpaniu limitu miejsc.
+
+## 5. SYSTEM ROZGRYWEK I TEMPO
+- System szwajcarski, 9 rund.
+- Tempo gry: 10 minut + 5 sekund za ruch na zawodnika.
+- Obowiązują aktualne Przepisy Gry FIDE dla szachów szybkich.
+
+## 6. NAGRODY I WYRÓŻNIENIA
+- Puchary i dyplomy dla miejsc I–III.
+- Nagrody rzeczowe i upominki w kategoriach juniorów i seniorek.
+
+## 7. POSTANOWIENIA KOŃCOWE
+Uczestnicy ubezpieczają się we własnym zakresie. Zgłoszenie oznacza akceptację regulaminu oraz zgodę na publikację wizerunku w celach relacjonowania zawodów.`,
+  },
+  {
+    id: "memorial-krol-2026",
+    day: "27",
+    month: "MAR",
+    year: "2026",
+    title: "X Memoriał Szachowy im. Stanleya Krol",
+    location: "Radom · Sala Turniejowa",
+    category: "memorial",
+    tag: "MEMORIAŁ",
+    judge: "Marek Niedźwiecki (sędzia główny)",
+    image: "/jubileusz/17.avif",
+    isFeatured: false,
+    pace: "P'15 (15 min na partię)",
+    rounds: "7 rund · system szwajcarski",
+    entryFee: "30 zł",
+    registrationUrl: "http://www.chessarbiter.com",
+    regulationsMarkdown: `## 1. CEL ZAWODÓW
+Uczczenie pamięci śp. Stanleya Krol, wieloletniego przyjaciela i mecenasa radomskich szachów.
+
+## 2. ORGANIZATOR
+Uczniowski Klub Sportowy „ROSZADA” Radom.
+
+## 3. SYSTEM I TEMPO
+System szwajcarski na dystansie 7 rund po 15 minut dla każdego zawodnika.`,
+  },
+  {
+    id: "liga-mazowiecka-2026",
+    day: "18",
+    month: "KWI",
+    year: "2026",
+    title: "Otwarta Liga Mazowiecka w Szachach Standardowych",
+    location: "Zmagania drużynowe MZSzach · Radom / Warszawa",
+    category: "liga",
+    tag: "LIGA STANDARD",
+    judge: "Drużyna UKS Roszada (kpt. M. Niedźwiecki)",
+    isFeatured: false,
+  },
+  {
+    id: "memorial-boboli-2026",
+    day: "31",
+    month: "MAJ",
+    year: "2026",
+    title: "III Memoriał Szachowy Świętego Andrzeja Boboli",
+    location: "Sala Klubowa Radomig · ul. Mazowieckiego 13A",
+    category: "memorial",
+    tag: "MEMORIAŁ",
+    judge: "Pula nagród i puchar klubowy",
+    image: "/jubileusz/6.avif",
+    isFeatured: true,
+  },
+  {
+    id: "turniej-nieslyszacych-2026",
+    day: "14",
+    month: "CZE",
+    year: "2026",
+    title:
+      "Ogólnopolski Turniej Niesłyszących w Szachach (Kobiety i Mężczyźni)",
+    location: "Radom · Ośrodek Sportowy",
+    category: "klasyfikacyjny",
+    tag: "OGÓLNOPOLSKI",
+    judge: "Marek Niedźwiecki (sędzia główny)",
+    isFeatured: false,
+  },
+  {
+    id: "cud-nad-wisla-2026",
+    day: "09",
+    month: "SIE",
+    year: "2026",
+    title:
+      "Turniej Szachowy „Cudu nad Wisłą” im. gen. Tadeusza Jordan-Rozwadowskiego",
+    location: "Parafia Chrystusa Króla · ul. Orląt Lwowskich 9, Radom",
+    category: "memorial",
+    tag: "PATRIOTYCZNY",
+    judge: "Marek Niedźwiecki (sędzia główny)",
+    isFeatured: false,
+  },
+  {
+    id: "pokaz-biejkow-2026",
+    day: "16",
+    month: "SIE",
+    year: "2026",
+    title: "Prezentacja i Warsztaty Szachowe w Biejkowie",
+    location: "Biejków 136 A · gmina Promna",
+    category: "memorial",
+    tag: "POKAZ & EDUKACJA",
+    judge: "Marek Niedźwiecki (prowadzący)",
+    isFeatured: false,
+  },
+  {
+    id: "bitwa-o-anglie-2026",
+    day: "11–12",
+    month: "WRZ",
+    year: "2026",
+    title:
+      "Warsztaty oraz Turniej Szachowy „Konstruktorzy i Lotnicy w Bitwie o Anglię”",
+    location: "Kowala k. Radomia · Gminny Ośrodek Kultury",
+    category: "memorial",
+    tag: "PATRIOTYCZNY",
+    judge: "Współorganizacja: UKS Roszada",
+    isFeatured: false,
+  },
+  {
+    id: "gp-nihil-novi-2026",
+    day: "24",
+    month: "WRZ",
+    year: "2026",
+    title: "GRAND PRIX Nihil Novi Chess Club RADOM Turniej OPEN 5+3",
+    location: "Radom · Klub Szachowy Nihil Novi",
+    category: "klasyfikacyjny",
+    tag: "GRAND PRIX",
+    judge: "Marek Niedźwiecki (sędzia główny)",
+    isFeatured: false,
+  },
+  {
+    id: "dmp-nieslyszacych-2026",
+    day: "27",
+    month: "WRZ",
+    year: "2026",
+    title: "Drużynowe Mistrzostwa Polski Niesłyszących w Szachach 2026",
+    location: "Radom · Sala Turniejowa",
+    category: "klasyfikacyjny",
+    tag: "MISTRZOSTWA POLSKI",
+    judge: "Marek Niedźwiecki (sędzia główny)",
+    isFeatured: false,
+  },
+  {
+    id: "gietrzwald-2026",
+    day: "08",
+    month: "PAŹ",
+    year: "2026",
+    title: "Turniej Szachowy „Objawień w Gietrzwałdzie”",
+    location: "Radom · Ośrodek Szachowy",
+    category: "memorial",
+    tag: "TURNIEJ",
+    judge: "UKS Roszada Radom",
+    isFeatured: false,
+  },
+  {
+    id: "jagiellonski-ilza-2026",
+    day: "17–18",
+    month: "PAŹ",
+    year: "2026",
+    title:
+      "VII Jagielloński Turniej Szachowy „Ogłoszenia Niepodległości Polski” (Grupa A i B)",
+    location: "Iłża · Miejsko-Gminny Ośrodek Kultury",
+    category: "klasyfikacyjny",
+    tag: "PZSZACH / IŁŻA",
+    judge: "Normy na kategorie szachowe",
+    isFeatured: false,
+  },
+  {
+    id: "xx-lecie-roszada-2026",
+    day: "14–15",
+    month: "LIS",
+    year: "2026",
+    title:
+      "Jubileuszowy Turniej Szachowy na XX-lecie UKS Roszada (Grupa A i B)",
+    location: "Kamienica Deskurów · Rynek, Radom",
+    category: "klasyfikacyjny",
+    tag: "XX LAT KLUBU",
+    judge: "Marek Niedźwiecki (sędzia główny)",
+    image: "/jubileusz/5.avif",
+    isFeatured: true,
+  },
+  {
+    id: "mikolajkowy-2026",
+    day: "13",
+    month: "GRU",
+    year: "2026",
+    title: "V Turniej Szachowy „Świętego Mikołaja”",
+    location: "Radom · Koło Szachowe / Parafia Chrystusa Króla",
+    category: "klasyfikacyjny",
+    tag: "MIKOŁAJKI",
+    judge: "Marek Niedźwiecki (sędzia główny)",
+    isFeatured: false,
+  },
+  {
+    id: "memorial-niedzwiecki-2026",
+    day: "17",
+    month: "GRU",
+    year: "2026",
+    title: "XIV Memoriał Szachowy im. Jana Niedźwieckiego",
+    location: "Ośrodek Szachowy Kwadrat · ul. Grzybowa 16, Radom",
+    category: "memorial",
+    tag: "PATRON KLUBU",
+    judge: "W ramach kampanii „Szachy w szkole”",
+    image: "/jubileusz/18.avif",
+    isFeatured: true,
+  },
+];
+
 export const pl = {
   announcement: {
     text: "Zapisy na rok szkolny 2026/27 trwają",
@@ -250,242 +506,7 @@ export const pl = {
       copiedBtn: "Skopiowano link!",
     },
 
-    items: [
-      {
-        id: "turniej-kazimierza-2026",
-        day: "20",
-        month: "LUT",
-        year: "2026",
-        title: "IV Turniej Szachowy im. Świętego Kazimierza Patrona Radomia",
-        location: "Kamienica Deskurów · Rynek, Radom",
-        category: "memorial",
-        tag: "PATRON RADOMIA",
-        judge: "Marek Niedźwiecki (sędzia główny)",
-        image: "/jubileusz/5.avif",
-        isFeatured: true,
-        pace: "P'10 + 5'' na posunięcie",
-        rounds: "9 rund · system szwajcarski",
-        entryFee: "40 zł (zawodnicy UKS Roszada: 25 zł)",
-        registrationUrl: "http://www.chessarbiter.com",
-        regulationsMarkdown: `## 1. CEL ZAWODÓW
-- Uczczenie pamięci św. Kazimierza – patrona miasta Radomia.
-- Popularyzacja gry w szachy wśród dzieci, młodzieży i dorosłych mieszkańców regionu radomskiego.
-- Umożliwienie podwyższania rankingów szachowych.
-
-## 2. ORGANIZATOR
-- Uczniowski Klub Sportowy „ROSZADA” Radom.
-- Dyrektor Turnieju: Marek Niedźwiecki (tel. 502 147 317).
-
-## 3. TERMIN I MIEJSCE
-- Miejsce: Kamienica Deskurów, Rynek, Radom.
-- Potwierdzenie udziału i odprawa techniczna: do godz. 9:45.
-- Uroczyste otwarcie i runda I: godz. 10:00.
-
-## 4. WARUNKI UCZESTNICTWA I ZGŁOSZENIA
-Zgłoszenia przyjmowane są w serwisie ChessArbiter lub drogą mailową na adres klubu do wyczerpania limitu miejsc.
-
-## 5. SYSTEM ROZGRYWEK I TEMPO
-- System szwajcarski, 9 rund.
-- Tempo gry: 10 minut + 5 sekund za ruch na zawodnika.
-- Obowiązują aktualne Przepisy Gry FIDE dla szachów szybkich.
-
-## 6. NAGRODY I WYRÓŻNIENIA
-- Puchary i dyplomy dla miejsc I–III.
-- Nagrody rzeczowe i upominki w kategoriach juniorów i seniorek.
-
-## 7. POSTANOWIENIA KOŃCOWE
-Uczestnicy ubezpieczają się we własnym zakresie. Zgłoszenie oznacza akceptację regulaminu oraz zgodę na publikację wizerunku w celach relacjonowania zawodów.`,
-      },
-      {
-        id: "memorial-krol-2026",
-        day: "27",
-        month: "MAR",
-        year: "2026",
-        title: "X Memoriał Szachowy im. Stanleya Krol",
-        location: "Radom · Sala Turniejowa",
-        category: "memorial",
-        tag: "MEMORIAŁ",
-        judge: "Marek Niedźwiecki (sędzia główny)",
-        image: "/jubileusz/17.avif",
-        isFeatured: false,
-        pace: "P'15 (15 min na partię)",
-        rounds: "7 rund · system szwajcarski",
-        entryFee: "30 zł",
-        registrationUrl: "http://www.chessarbiter.com",
-        regulationsMarkdown: `## 1. CEL ZAWODÓW
-Uczczenie pamięci śp. Stanleya Krol, wieloletniego przyjaciela i mecenasa radomskich szachów.
-
-## 2. ORGANIZATOR
-Uczniowski Klub Sportowy „ROSZADA” Radom.
-
-## 3. SYSTEM I TEMPO
-System szwajcarski na dystansie 7 rund po 15 minut dla każdego zawodnika.`,
-      },
-      {
-        id: "liga-mazowiecka-2026",
-        day: "18",
-        month: "KWI",
-        year: "2026",
-        title: "Otwarta Liga Mazowiecka w Szachach Standardowych",
-        location: "Zmagania drużynowe MZSzach · Radom / Warszawa",
-        category: "liga",
-        tag: "LIGA STANDARD",
-        judge: "Drużyna UKS Roszada (kpt. M. Niedźwiecki)",
-        isFeatured: false,
-      },
-      {
-        id: "memorial-boboli-2026",
-        day: "31",
-        month: "MAJ",
-        year: "2026",
-        title: "III Memoriał Szachowy Świętego Andrzeja Boboli",
-        location: "Sala Klubowa Radomig · ul. Mazowieckiego 13A",
-        category: "memorial",
-        tag: "MEMORIAŁ",
-        judge: "Pula nagród i puchar klubowy",
-        image: "/jubileusz/6.avif",
-        isFeatured: true,
-      },
-      {
-        id: "turniej-nieslyszacych-2026",
-        day: "14",
-        month: "CZE",
-        year: "2026",
-        title:
-          "Ogólnopolski Turniej Niesłyszących w Szachach (Kobiety i Mężczyźni)",
-        location: "Radom · Ośrodek Sportowy",
-        category: "klasyfikacyjny",
-        tag: "OGÓLNOPOLSKI",
-        judge: "Marek Niedźwiecki (sędzia główny)",
-        isFeatured: false,
-      },
-      {
-        id: "cud-nad-wisla-2026",
-        day: "09",
-        month: "SIE",
-        year: "2026",
-        title:
-          "Turniej Szachowy „Cudu nad Wisłą” im. gen. Tadeusza Jordan-Rozwadowskiego",
-        location: "Parafia Chrystusa Króla · ul. Orląt Lwowskich 9, Radom",
-        category: "memorial",
-        tag: "PATRIOTYCZNY",
-        judge: "Marek Niedźwiecki (sędzia główny)",
-        isFeatured: false,
-      },
-      {
-        id: "pokaz-biejkow-2026",
-        day: "16",
-        month: "SIE",
-        year: "2026",
-        title: "Prezentacja i Warsztaty Szachowe w Biejkowie",
-        location: "Biejków 136 A · gmina Promna",
-        category: "memorial",
-        tag: "POKAZ & EDUKACJA",
-        judge: "Marek Niedźwiecki (prowadzący)",
-        isFeatured: false,
-      },
-      {
-        id: "bitwa-o-anglie-2026",
-        day: "11–12",
-        month: "WRZ",
-        year: "2026",
-        title:
-          "Warsztaty oraz Turniej Szachowy „Konstruktorzy i Lotnicy w Bitwie o Anglię”",
-        location: "Kowala k. Radomia · Gminny Ośrodek Kultury",
-        category: "memorial",
-        tag: "PATRIOTYCZNY",
-        judge: "Współorganizacja: UKS Roszada",
-        isFeatured: false,
-      },
-      {
-        id: "gp-nihil-novi-2026",
-        day: "24",
-        month: "WRZ",
-        year: "2026",
-        title: "GRAND PRIX Nihil Novi Chess Club RADOM Turniej OPEN 5+3",
-        location: "Radom · Klub Szachowy Nihil Novi",
-        category: "klasyfikacyjny",
-        tag: "GRAND PRIX",
-        judge: "Marek Niedźwiecki (sędzia główny)",
-        isFeatured: false,
-      },
-      {
-        id: "dmp-nieslyszacych-2026",
-        day: "27",
-        month: "WRZ",
-        year: "2026",
-        title: "Drużynowe Mistrzostwa Polski Niesłyszących w Szachach 2026",
-        location: "Radom · Sala Turniejowa",
-        category: "klasyfikacyjny",
-        tag: "MISTRZOSTWA POLSKI",
-        judge: "Marek Niedźwiecki (sędzia główny)",
-        isFeatured: false,
-      },
-      {
-        id: "gietrzwald-2026",
-        day: "08",
-        month: "PAŹ",
-        year: "2026",
-        title: "Turniej Szachowy „Objawień w Gietrzwałdzie”",
-        location: "Radom · Ośrodek Szachowy",
-        category: "memorial",
-        tag: "TURNIEJ",
-        judge: "UKS Roszada Radom",
-        isFeatured: false,
-      },
-      {
-        id: "jagiellonski-ilza-2026",
-        day: "17–18",
-        month: "PAŹ",
-        year: "2026",
-        title:
-          "VII Jagielloński Turniej Szachowy „Ogłoszenia Niepodległości Polski” (Grupa A i B)",
-        location: "Iłża · Miejsko-Gminny Ośrodek Kultury",
-        category: "klasyfikacyjny",
-        tag: "PZSZACH / IŁŻA",
-        judge: "Normy na kategorie szachowe",
-        isFeatured: false,
-      },
-      {
-        id: "xx-lecie-roszada-2026",
-        day: "14–15",
-        month: "LIS",
-        year: "2026",
-        title:
-          "Jubileuszowy Turniej Szachowy na XX-lecie UKS Roszada (Grupa A i B)",
-        location: "Kamienica Deskurów · Rynek, Radom",
-        category: "klasyfikacyjny",
-        tag: "XX LAT KLUBU",
-        judge: "Marek Niedźwiecki (sędzia główny)",
-        image: "/jubileusz/5.avif",
-        isFeatured: true,
-      },
-      {
-        id: "mikolajkowy-2026",
-        day: "13",
-        month: "GRU",
-        year: "2026",
-        title: "V Turniej Szachowy „Świętego Mikołaja”",
-        location: "Radom · Koło Szachowe / Parafia Chrystusa Króla",
-        category: "klasyfikacyjny",
-        tag: "MIKOŁAJKI",
-        judge: "Marek Niedźwiecki (sędzia główny)",
-        isFeatured: false,
-      },
-      {
-        id: "memorial-niedzwiecki-2026",
-        day: "17",
-        month: "GRU",
-        year: "2026",
-        title: "XIV Memoriał Szachowy im. Jana Niedźwieckiego",
-        location: "Ośrodek Szachowy Kwadrat · ul. Grzybowa 16, Radom",
-        category: "memorial",
-        tag: "PATRON KLUBU",
-        judge: "W ramach kampanii „Szachy w szkole”",
-        image: "/jubileusz/18.avif",
-        isFeatured: true,
-      },
-    ],
+    items: tournamentItems,
   },
   news: {
     eyebrow: "KOMUNIKATY I AKTUALNOŚCI",

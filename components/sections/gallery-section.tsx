@@ -34,6 +34,47 @@ type GalleryItem = Messages["gallery"]["items"][number] & {
 
 type LangCode = "pl" | "en" | "de" | "hu";
 
+const SWIPE_TRANSLATE_CLASSES: Record<number, string> = {
+  [-120]: "-translate-x-[120px]",
+  [-112]: "-translate-x-[112px]",
+  [-104]: "-translate-x-[104px]",
+  [-96]: "-translate-x-[96px]",
+  [-88]: "-translate-x-[88px]",
+  [-80]: "-translate-x-[80px]",
+  [-72]: "-translate-x-[72px]",
+  [-64]: "-translate-x-[64px]",
+  [-56]: "-translate-x-[56px]",
+  [-48]: "-translate-x-[48px]",
+  [-40]: "-translate-x-[40px]",
+  [-32]: "-translate-x-[32px]",
+  [-24]: "-translate-x-[24px]",
+  [-16]: "-translate-x-[16px]",
+  [-8]: "-translate-x-[8px]",
+  [0]: "translate-x-0",
+  [8]: "translate-x-[8px]",
+  [16]: "translate-x-[16px]",
+  [24]: "translate-x-[24px]",
+  [32]: "translate-x-[32px]",
+  [40]: "translate-x-[40px]",
+  [48]: "translate-x-[48px]",
+  [56]: "translate-x-[56px]",
+  [64]: "translate-x-[64px]",
+  [72]: "translate-x-[72px]",
+  [80]: "translate-x-[80px]",
+  [88]: "translate-x-[88px]",
+  [96]: "translate-x-[96px]",
+  [104]: "translate-x-[104px]",
+  [112]: "translate-x-[112px]",
+  [120]: "translate-x-[120px]",
+};
+
+function getSwipeTranslateClass(offset: number): string {
+  const clamped = Math.max(-120, Math.min(120, offset));
+  const snapped = Math.round(clamped / 8) * 8;
+  const key = snapped === 0 ? 0 : snapped;
+  return SWIPE_TRANSLATE_CLASSES[key] ?? "translate-x-0";
+}
+
 function pickLocalized(
   row: GalleryRow,
   field: "title" | "count" | "caption" | "author" | "license",
@@ -695,12 +736,11 @@ export function GallerySection({ messages: t }: GallerySectionProps) {
                   alt={currentSlide.caption || activePhoto.title}
                   decoding="async"
                   draggable={false}
-                  style={{
-                    transform: `translateX(${swipeOffset}px)`,
-                    transition:
-                      swipeOffset === 0 ? "transform 180ms ease-out" : "none",
-                  }}
-                  className="h-full w-full object-cover object-[50%_25%] sm:h-auto sm:w-auto sm:max-h-full sm:max-w-full sm:rounded-lg sm:object-contain sm:shadow-xs"
+                  className={`h-full w-full object-cover object-[50%_25%] sm:h-auto sm:w-auto sm:max-h-full sm:max-w-full sm:rounded-lg sm:object-contain sm:shadow-xs ${
+                    swipeOffset === 0
+                      ? "transition-transform duration-200 ease-out"
+                      : "transition-transform duration-75 ease-linear"
+                  } ${getSwipeTranslateClass(swipeOffset)}`}
                 />
 
                 {/* DESKTOP ONLY: Zamknij, licznik i strzałki boczne */}

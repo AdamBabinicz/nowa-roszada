@@ -225,8 +225,30 @@ export const hu: Messages = {
     filterMemorials: "Emlékversenyek & Védnökök",
     filterLeague: "Mazóviai Liga",
     filterPzszach: "PZSzach kategóriák",
+    modal: {
+      regulationsTitle: "Versenykiírás és Szabályzat",
+      quickFactsTitle: "Legfontosabb versenyadatok",
+      paceLabel: "Játékidő",
+      roundsLabel: "Fordulók / Rendszer",
+      feeLabel: "Nevezési díj",
+      arbiterLabel: "Főbíró",
+      dateLabel: "Időpont",
+      locationLabel: "Helyszín",
+      registerOnlineBtn: "Online nevezés (ChessArbiter)",
+      contactClubBtn: "E-mail nevezés / Kapcsolat",
+      downloadPdfBtn: "Hivatalos PDF letöltése",
+      printBtn: "Szabályzat nyomtatása",
+      closeBtn: "Bezárás",
+      fullTextTitle: "Hivatalos Versenykiírás",
+      noRegulationsNotice:
+        "A részletes versenykiírás hamarosan elérhető lesz. Kérjük, vegye fel a kapcsolatot a klubbal.",
+      badgeOfficial: "HIVATALOS PZSZACH / UKS ROSZADA KÖZLEMÉNY",
+      shareBtn: "Verseny link másolása",
+      copiedBtn: "Link másolva!",
+    },
     items: [
       {
+        id: "turniej-kazimierza-2026",
         day: "20",
         month: "FEB",
         year: "2026",
@@ -239,6 +261,7 @@ export const hu: Messages = {
         isFeatured: true,
       },
       {
+        id: "memorial-krol-2026",
         day: "27",
         month: "MÁR",
         year: "2026",
@@ -251,6 +274,7 @@ export const hu: Messages = {
         isFeatured: false,
       },
       {
+        id: "liga-mazowiecka-2026",
         day: "18",
         month: "ÁPR",
         year: "2026",
@@ -262,6 +286,7 @@ export const hu: Messages = {
         isFeatured: false,
       },
       {
+        id: "memorial-boboli-2026",
         day: "31",
         month: "MÁJ",
         year: "2026",
@@ -274,6 +299,7 @@ export const hu: Messages = {
         isFeatured: true,
       },
       {
+        id: "turniej-nieslyszacych-2026",
         day: "14",
         month: "JÚN",
         year: "2026",
@@ -285,6 +311,7 @@ export const hu: Messages = {
         isFeatured: false,
       },
       {
+        id: "cud-nad-wisla-2026",
         day: "09",
         month: "AUG",
         year: "2026",
@@ -297,6 +324,7 @@ export const hu: Messages = {
         isFeatured: false,
       },
       {
+        id: "pokaz-biejkow-2026",
         day: "16",
         month: "AUG",
         year: "2026",
@@ -308,6 +336,7 @@ export const hu: Messages = {
         isFeatured: false,
       },
       {
+        id: "bitwa-o-anglie-2026",
         day: "11–12",
         month: "SZEP",
         year: "2026",
@@ -320,6 +349,7 @@ export const hu: Messages = {
         isFeatured: false,
       },
       {
+        id: "gp-nihil-novi-2026",
         day: "24",
         month: "SZEP",
         year: "2026",
@@ -331,6 +361,7 @@ export const hu: Messages = {
         isFeatured: false,
       },
       {
+        id: "dmp-nieslyszacych-2026",
         day: "27",
         month: "SZEP",
         year: "2026",
@@ -342,6 +373,7 @@ export const hu: Messages = {
         isFeatured: false,
       },
       {
+        id: "gietrzwald-2026",
         day: "08",
         month: "OKT",
         year: "2026",
@@ -353,6 +385,7 @@ export const hu: Messages = {
         isFeatured: false,
       },
       {
+        id: "jagiellonski-ilza-2026",
         day: "17–18",
         month: "OKT",
         year: "2026",
@@ -365,6 +398,7 @@ export const hu: Messages = {
         isFeatured: false,
       },
       {
+        id: "xx-lecie-roszada-2026",
         day: "14–15",
         month: "NOV",
         year: "2026",
@@ -378,17 +412,88 @@ export const hu: Messages = {
         isFeatured: true,
       },
       {
+        id: "mikolajkowy-2026",
         day: "13",
         month: "DEC",
         year: "2026",
         title: "V. Szent Miklós Sakkverseny",
-        location: "Radom · Sakk-kör / Krisztus Király Plébánia",
+        location:
+          "Krisztus Király Plébánia hittanterme · ul. Orląt Lwowskich 9, Radom",
         category: "klasyfikacyjny",
         tag: "MIKULÁS",
-        judge: "Marek Niedźwiecki (főbíró)",
+        judge: "Marek Niedźwiecki (főbíró) · Ig. Małgorzata Półbratek",
         isFeatured: false,
+        pace: "P'15 + 15'' lépésenként",
+        rounds: "6 forduló (svájci)",
+        entryFee: "Felnőtt: 40 PLN · Junior: 30 PLN",
+        registrationUrl:
+          "http://chessarbiter.com/turnieje/2026/ti_4652/registration_form.html?l=pl",
+        regulationsMarkdown: `## 1. A VERSENY CÉLJA
+- A sakk népszerűsítése a plébánia közösségében.
+- Közösségépítés és sportszerű versenyzés.
+- A „Vezessük be a sakkot az iskolai tantervbe” kampány támogatása.
+- Az UKS „Roszada” Radom 20 éves jubileumának megünneplése.
+
+## 2. RENDEZŐK
+- Radomi Krisztus Király Plébánia.
+- Radomi Lakásszövetkezet (Radomska Spółdzielnia Mieszkaniowa).
+- Małgorzata Półbratek — az RSM Felügyelőbizottságának tagja (**Versenyigazgató**).
+- UKS „Roszada” Radom.
+
+## 3. HELYSZÍN, LEBONYOLÍTÁS ÉS RÉSZVÉTEL
+- **Helyszín:** A Krisztus Király Plébánia hittanterme (Gołębiów), ul. Orląt Lwowskich 9, Radom.
+- **Rendszer és játékidő:** 6 fordulós svájci rendszer, **15 perc + 15 mp** lépésenként.
+- **Normák:** Lehetőség **V. és IV. körzeti minősítési norma** teljesítésére.
+- Minden érdeklődő számára nyitott. **A férőhelyek száma korlátozott — a jelentkezési sorrend dönt.**
+
+## 4. NEVEZÉS
+A nevezéseket **2026.12.11., 12:00 óráig** kell elküldeni az alábbi oldalon:
+- **Online nevezés:** [ChessArbiter nevezési űrlap](http://chessarbiter.com/turnieje/2026/ti_4652/registration_form.html?l=pl)
+(Megjegyzés: ha a https:// cím nem nyílik meg, törölje az „s” betűt, és használja a http:// címet).
+
+Nevezni e-mailben is lehet a **marek_niedzwiecki@op.pl** címen (tel.: **+48 502-147-317**) a név, pontos születési dátum, sakkminősítés, FIDE Élő-pont, telefonszám és e-mail megadásával.
+
+## 5. NEVEZÉSI DÍJ
+- **Felnőttek:** 40 PLN
+- **Juniorok:** 30 PLN
+
+## 6. PROGRAM (2026.12.13.)
+- **10:00** — Regisztráció ellenőrzése
+- **10:10** — Technikai értekezlet
+- **10:20** — Ünnepélyes megnyitó
+- **10:30–16:30** — I–VI. forduló
+- **16:30** — **Eredményhirdetés és díjkiosztó**
+
+## 7. DÍJAZÁS
+- **1. hely:** Karolina Czerwonka-Domagała (az RSM elnöke) által felajánlott kupa + érem + tárgynyeremény.
+- **2. hely:** Érem + tárgynyeremény.
+- **3. hely:** Érem + tárgynyeremény.
+- **4–7. hely:** Tárgynyeremények.
+- A díjak száma bővülhet. **Minden résztvevő** emléklapot és ajándéktárgyat kap.
+
+## 8. SZABÁLYOK ÉS FEGYELEM
+- A FIDE és a Lengyel Sakkszövetség (PZSzach) hatályos szabályai érvényesek: [PZSzach játékszabályok](https://pzszach.pl/2019/01/09/przepisy-gry/).
+- **Holtverseny-eldöntés:** csökkentett Buchholz, Buchholz, győzelmek száma, progress.
+- **Várakozási idő:** **10 perc** (késés esetén játszmavesztés).
+- **Etikett:** Játszma közben tilos a sakkfigurákkal való játszadozás kézben.
+- **Elektronika:** Mobiltelefon kizárólag teljesen kikapcsolva (vagy kivett akkumulátorral), táskában tárolva tartható. Játszma közben bármilyen hangjelzés a tulajdonos azonnali játszmavesztését vonja maga után. Indokolt esetben a főbíró ellenőrzést rendelhet el.
+- **Fotózás:** A nevezéssel a résztvevők hozzájárulnak a promóciós fotók készítéséhez; fotózni minden forduló első 5 percében szabad.
+
+## 9. KÖZPONTI NYILVÁNTARTÁS (CR PZSZACH) — KLUB NÉLKÜLI JÁTÉKOSOK
+- Klubtagsággal nem rendelkező játékosoknak az 5-ös számú nyomtatványt (vagy klubba lépéskor a 2-es nyomtatványt) kell kitölteniük; kiskorúaknál törvényes képviselő írja alá. Enélkül a megszerzett normák nem kerülnek rögzítésre. Útmutató: [Új játékos regisztrációja (MZSzach)](https://mzszach.pl/rejestracja-zawodnika-w-cr/).
+1. Töltse le a **Játékos regisztrációs kérelmet**: [PZSzach nyomtatványok](https://pzszach.pl/strona-glowna/druki-formularze/).
+2. Töltse ki olvashatóan (az opcionális adatoknál kétszer jelölje a **NIE / NEM** opciót), majd szkennelje be.
+3. Utaljon **10 PLN**-t az MZSzach számlájára, és szkennelje be az utalási bizonylatot.
+4. Küldje el mindkét szkennelt dokumentumot a **r.krolikowski@pzszach.pl** címre.
+- **MZSzach bankszámlaszám:** Mazowiecki Związek Szachowy, **07 2030 0045 1110 0000 0252 9060 BNP Paribas**, közlemény: **rejestracja do CR, Vezetéknév és Keresztnév**.
+
+## 10. ZÁRÓ RENDELKEZÉSEK
+- A szervezők fenntartják a változtatás jogát. Végső döntést sportkérdésekben a főbíró, szervezési kérdésekben a versenyigazgató hoz.
+- A résztvevők saját felelősségre és saját biztosítással versenyeznek; szállást és ellátást a szervező nem biztosít. A nevezés a szabályzat elfogadását jelenti.
+- **Versenyigazgató:** Małgorzata Półbratek (Radom, 2026.11.20.).`,
       },
       {
+        id: "memorial-niedzwiecki-2026",
         day: "17",
         month: "DEC",
         year: "2026",

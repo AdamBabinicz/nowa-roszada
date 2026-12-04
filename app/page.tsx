@@ -272,7 +272,7 @@ export default function Page() {
       <SchoolsSection messages={t} />
       <VenuesSection messages={t} />
       <AnniversarySection messages={t} />
-      <TournamentsSection messages={t} />
+      <TournamentsSection currentLanguage={language} messages={t} />
       <GallerySection messages={t} />
       <ParentsSection messages={t} />
       <PartnerSection messages={t} />

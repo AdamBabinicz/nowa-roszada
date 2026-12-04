@@ -227,8 +227,30 @@ export const de: Messages = {
     filterMemorials: "Gedenkturniere & Patrone",
     filterLeague: "Masowische Liga",
     filterPzszach: "PZSzach-Kategorienormen",
+    modal: {
+      regulationsTitle: "Ausschreibung & Turnierordnung",
+      quickFactsTitle: "Wichtige Turnierinformationen",
+      paceLabel: "Bedenkzeit",
+      roundsLabel: "Runden / System",
+      feeLabel: "Startgeld",
+      arbiterLabel: "Hauptschiedsrichter",
+      dateLabel: "Termin",
+      locationLabel: "Spielort",
+      registerOnlineBtn: "Online anmelden (ChessArbiter)",
+      contactClubBtn: "Per E-Mail anmelden / Kontakt",
+      downloadPdfBtn: "Offizielles PDF herunterladen",
+      printBtn: "Turnierordnung drucken",
+      closeBtn: "Schließen",
+      fullTextTitle: "Offizielle Turnierordnung",
+      noRegulationsNotice:
+        "Die detaillierte Ausschreibung wird in Kürze veröffentlicht. Bitte kontaktieren Sie den Verein.",
+      badgeOfficial: "OFFIZIELLE MITTEILUNG PZSZACH / UKS ROSZADA",
+      shareBtn: "Turnierlink kopieren",
+      copiedBtn: "Link kopiert!",
+    },
     items: [
       {
+        id: "turniej-kazimierza-2026",
         day: "20",
         month: "FEB",
         year: "2026",
@@ -242,6 +264,7 @@ export const de: Messages = {
         isFeatured: true,
       },
       {
+        id: "memorial-krol-2026",
         day: "27",
         month: "MÄR",
         year: "2026",
@@ -254,6 +277,7 @@ export const de: Messages = {
         isFeatured: false,
       },
       {
+        id: "liga-mazowiecka-2026",
         day: "18",
         month: "APR",
         year: "2026",
@@ -265,6 +289,7 @@ export const de: Messages = {
         isFeatured: false,
       },
       {
+        id: "memorial-boboli-2026",
         day: "31",
         month: "MAI",
         year: "2026",
@@ -277,6 +302,7 @@ export const de: Messages = {
         isFeatured: true,
       },
       {
+        id: "turniej-nieslyszacych-2026",
         day: "14",
         month: "JUN",
         year: "2026",
@@ -288,6 +314,7 @@ export const de: Messages = {
         isFeatured: false,
       },
       {
+        id: "cud-nad-wisla-2026",
         day: "09",
         month: "AUG",
         year: "2026",
@@ -300,6 +327,7 @@ export const de: Messages = {
         isFeatured: false,
       },
       {
+        id: "pokaz-biejkow-2026",
         day: "16",
         month: "AUG",
         year: "2026",
@@ -311,6 +339,7 @@ export const de: Messages = {
         isFeatured: false,
       },
       {
+        id: "bitwa-o-anglie-2026",
         day: "11–12",
         month: "SEP",
         year: "2026",
@@ -323,6 +352,7 @@ export const de: Messages = {
         isFeatured: false,
       },
       {
+        id: "gp-nihil-novi-2026",
         day: "24",
         month: "SEP",
         year: "2026",
@@ -334,6 +364,7 @@ export const de: Messages = {
         isFeatured: false,
       },
       {
+        id: "dmp-nieslyszacych-2026",
         day: "27",
         month: "SEP",
         year: "2026",
@@ -345,6 +376,7 @@ export const de: Messages = {
         isFeatured: false,
       },
       {
+        id: "gietrzwald-2026",
         day: "08",
         month: "OKT",
         year: "2026",
@@ -356,6 +388,7 @@ export const de: Messages = {
         isFeatured: false,
       },
       {
+        id: "jagiellonski-ilza-2026",
         day: "17–18",
         month: "OKT",
         year: "2026",
@@ -368,6 +401,7 @@ export const de: Messages = {
         isFeatured: false,
       },
       {
+        id: "xx-lecie-roszada-2026",
         day: "14–15",
         month: "NOV",
         year: "2026",
@@ -381,17 +415,89 @@ export const de: Messages = {
         isFeatured: true,
       },
       {
+        id: "mikolajkowy-2026",
         day: "13",
         month: "DEZ",
         year: "2026",
         title: "V. Nikolaus-Schachturnier",
-        location: "Radom · Schachgruppe / Pfarrei Christus König",
+        location:
+          "Gemeindesaal der Pfarrei Christus König · ul. Orląt Lwowskich 9, Radom",
         category: "klasyfikacyjny",
         tag: "NIKOLAUS",
-        judge: "Marek Niedźwiecki (Hauptschiedsrichter)",
+        judge:
+          "Marek Niedźwiecki (Hauptschiedsrichter) · Ltg. Małgorzata Półbratek",
         isFeatured: false,
+        pace: "P'15 + 15'' pro Zug",
+        rounds: "6 Runden (Schweizer System)",
+        entryFee: "Senioren: 40 PLN · Junioren: 30 PLN",
+        registrationUrl:
+          "http://chessarbiter.com/turnieje/2026/ti_4652/registration_form.html?l=pl",
+        regulationsMarkdown: `## 1. ZIEL DES TURNIERS
+- Förderung des Schachspiels in der Pfarrgemeinde.
+- Integration und fairer sportlicher Wettbewerb.
+- Unterstützung der Kampagne „Schach in den Lehrplan einführen“.
+- Feier des 20-jährigen Bestehens des UKS „Roszada“ Radom.
+
+## 2. VERANSTALTER
+- Pfarrei Christus König in Radom.
+- Wohnungsbaugenossenschaft Radom (Radomska Spółdzielnia Mieszkaniowa).
+- Małgorzata Półbratek — Aufsichtsratsmitglied der RSM (**Turnierdirektorin**).
+- UKS „Roszada“ Radom.
+
+## 3. SPIELORT, MODUS & TEILNAHME
+- **Spielort:** Gemeindesaal der Pfarrei Christus König (Gołębiów), ul. Orląt Lwowskich 9, Radom.
+- **Modus & Bedenkzeit:** 6 Runden Schweizer System, **15 Min. + 15 Sek.** pro Zug.
+- **Normen:** Möglichkeit zur Erfüllung von Normen für die **V. und IV. Bezirkskategorie**.
+- Offen für alle Interessierten. **Begrenzte Teilnehmerzahl — es gilt die Reihenfolge der Anmeldungen.**
+
+## 4. ANMELDUNG
+Anmeldungen sind bis zum **11.12.2026, 12:00 Uhr** möglich über:
+- **Online-Formular:** [ChessArbiter-Anmeldeformular](http://chessarbiter.com/turnieje/2026/ti_4652/registration_form.html?l=pl)
+(Hinweis: Bei Ladeproblemen mit https:// bitte das „s“ entfernen und http:// verwenden).
+
+Anmeldungen sind auch per E-Mail an **marek_niedzwiecki@op.pl** (Tel.: **+48 502-147-317**) mit Name, Geburtsdatum, Schachkategorie, FIDE-Elo, Telefonnummer und E-Mail-Adresse möglich.
+
+## 5. STARTGELD
+- **Senioren:** 40 PLN
+- **Junioren:** 30 PLN
+
+## 6. ZEITPLAN (13.12.2026)
+- **10:00** — Überprüfung der Anmeldungen
+- **10:10** — Technische Besprechung
+- **10:20** — Eröffnung
+- **10:30–16:30** — Runden I–VI
+- **16:30** — **Siegerehrung und Turnierende**
+
+## 7. PREISE
+- **1. Platz:** Pokal gestiftet von Karolina Czerwonka-Domagała (Vorstandsvorsitzende der RSM) + Medaille + Sachpreis.
+- **2. Platz:** Medaille + Sachpreis.
+- **3. Platz:** Medaille + Sachpreis.
+- **4.–7. Platz:** Sachpreise.
+- Eine Erhöhung der Preisanzahl ist möglich. **Alle Teilnehmer** erhalten Urkunden und kleine Präsente.
+
+## 8. REGELN & DISZIPLIN
+- Es gelten die FIDE-Schachregeln gemäß aktuellem PZSzach-Kodex: [PZSzach-Schachregeln](https://pzszach.pl/2019/01/09/przepisy-gry/).
+- **Feinwertung:** gestrichene Buchholz, Buchholz, Anzahl der Siege, Progress.
+- **Karenzzeit:** **10 Minuten** (danach Verlust durch Kampflos).
+- **Etikette:** Das Spielen mit Schachfiguren in den Händen während der Partie ist untersagt.
+- **Elektronik:** Mobiltelefone müssen vollständig ausgeschaltet (oder ohne Akku) in der Tasche aufbewahrt werden. Jedes Geräusch eines elektronischen Geräts während der eigenen Partie führt zum Partieverlust (bei Nichtspielenden drohen Schiedsrichterstrafen). Kontrollen bei Betrugsverdacht sind möglich.
+- **Fotos:** Mit der Anmeldung wird der Nutzung von Fotos zu Werbezwecken zugestimmt; Fotografieren ist in den ersten 5 Minuten jeder Runde erlaubt.
+
+## 9. REGISTRIERUNG IM ZENTRALREGISTER (CR PZSZACH) OHNE VEREIN
+- Vereinslose Spieler müssen Formular Nr. 5 (bzw. Nr. 2 / Anlage 1b bei Vereinsbeitritt) ausfüllen; bei Minderjährigen unterschreibt ein Erziehungsberechtigter. Ohne CR-Zustimmung werden keine Normen registriert. Anleitung: [Spielerregistrierung MZSzach](https://mzszach.pl/rejestracja-zawodnika-w-cr/).
+1. Aktuellen **Registrierungsantrag** herunterladen: [PZSzach-Formulare](https://pzszach.pl/strona-glowna/druki-formularze/).
+2. Antrag leserlich ausfüllen (bei „Optionale Daten“ zweimal **NEIN** ankreuzen) und einscannen.
+3. **10 PLN** an den Masowischen Schachverband (MZSzach) überweisen und Beleg scannen.
+4. Beide Scans per E-Mail an **r.krolikowski@pzszach.pl** senden.
+- **Bankverbindung MZSzach:** Mazowiecki Związek Szachowy, Konto **07 2030 0045 1110 0000 0252 9060 BNP Paribas**, Verwendungszweck: **rejestracja do CR, Vor- und Nachname**.
+
+## 10. SCHLUSSBESTIMMUNGEN
+- Änderungen bleiben vorbehalten. Endgültige Entscheidungen treffen der Hauptschiedsrichter (sportlich) und die Turnierdirektorin (organisatorisch).
+- Versicherung auf eigene Kosten; Verpflegung und Unterkunft werden nicht gestellt. Mit der Anmeldung wird diese Ordnung anerkannt.
+- **Turnierdirektorin:** Małgorzata Półbratek (Radom, 20.11.2026).`,
       },
       {
+        id: "memorial-niedzwiecki-2026",
         day: "17",
         month: "DEZ",
         year: "2026",
