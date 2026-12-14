@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type SyntheticEvent } from "react";
 import Image from "next/image";
 import {
   Calendar,
@@ -176,6 +176,64 @@ export function NewsSection({
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
+  const [imageRatios, setImageRatios] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    if (!lightboxImage) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightboxImage(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [lightboxImage]);
+
+  const handleImageLoad = (
+    url: string,
+    event: SyntheticEvent<HTMLImageElement>,
+  ) => {
+    const imgEl = event.currentTarget;
+    if (!imgEl.naturalWidth || !imgEl.naturalHeight) return;
+    const nextRatio = imgEl.naturalWidth / imgEl.naturalHeight;
+    setImageRatios((prev) => {
+      const prevRatio = prev[url];
+      if (prevRatio && Math.abs(prevRatio - nextRatio) < 0.05) return prev;
+      return { ...prev, [url]: nextRatio };
+    });
+  };
+
+  const getSingleImageClass = (ratio?: number) => {
+    if (!ratio) return "aspect-[4/3] max-w-sm";
+    if (ratio < 0.85) return "aspect-[3/4] max-w-[270px]";
+    if (ratio <= 1.15) return "aspect-square max-w-[310px]";
+    if (ratio > 1.55) return "aspect-[16/9] max-w-md";
+    return "aspect-[4/3] max-w-sm";
+  };
+
+  const getCollageTileClass = (
+    ratio: number | undefined,
+    idx: number,
+    total: number,
+    hasMixedTwo: boolean,
+  ) => {
+    if (total === 2) {
+      if (hasMixedTwo) {
+        return ratio !== undefined && ratio < 0.85
+          ? "col-span-1 row-span-1"
+          : "col-span-2 row-span-1";
+      }
+      return "col-span-1 row-span-1";
+    }
+    if (ratio === undefined) {
+      return idx === 0 ? "col-span-2 row-span-2" : "col-span-1 row-span-1";
+    }
+    if (ratio < 0.85) {
+      return "col-span-1 row-span-2";
+    }
+    if (ratio > 1.55) {
+      return "col-span-2 row-span-1";
+    }
+    return idx === 0 ? "col-span-2 row-span-2" : "col-span-2 row-span-1";
+  };
 
   useEffect(() => {
     let active = true;
@@ -475,51 +533,101 @@ export function NewsSection({
                         </div>
                       )}
 
-                      {/* Galeria zdjęć (Next.js Image — uniwersalne dopasowanie pion + poziom bez przycinania) */}
-                      {images.length > 0 && (
-                        <div className="mt-3 sm:mt-4">
-                          <div
-                            className={
-                              images.length === 1
-                                ? "grid max-w-sm grid-cols-1"
-                                : images.length === 2 || images.length === 4
-                                  ? "grid grid-cols-2 gap-2.5"
-                                  : "grid grid-cols-2 gap-2 sm:grid-cols-3"
-                            }
-                          >
-                            {images.map((img, idx) => (
+                      {/* Galeria zdjęć (Bento Collage Grid dla mieszanych zdjęć pionowych i poziomych) */}
+                      {images.length > 0 && (() => {
+                        const hasMixedTwo =
+                          images.length === 2 &&
+                          images.some((i) => {
+                            const r = imageRatios[i.url];
+                            return r !== undefined && r < 0.85;
+                          }) &&
+                          images.some((i) => {
+                            const r = imageRatios[i.url];
+                            return r !== undefined && r >= 0.85;
+                          });
+
+                        if (images.length === 1) {
+                          const singleImg = images[0];
+                          const singleRatio = imageRatios[singleImg.url];
+                          return (
+                            <div className="mt-3 sm:mt-4">
                               <button
-                                key={idx}
                                 type="button"
-                                onClick={() => setLightboxImage(img.url)}
-                                aria-label={img.alt_pl || String(title)}
-                                className="group relative aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-xl border border-border/80 bg-gradient-to-br from-zinc-100 via-zinc-200/75 to-zinc-100 p-1.5 text-left dark:from-zinc-900 dark:via-zinc-950 dark:to-zinc-900"
+                                onClick={() => setLightboxImage(singleImg.url)}
+                                aria-label={singleImg.alt_pl || String(title)}
+                                className={`group relative w-full cursor-pointer overflow-hidden rounded-xl border border-border/80 bg-muted/40 text-left ${getSingleImageClass(singleRatio)}`}
                               >
-                                <span className="relative block h-full w-full overflow-hidden rounded-lg">
-                                  <Image
-                                    src={img.url}
-                                    alt={img.alt_pl || String(title)}
-                                    fill
-                                    quality={55}
-                                    sizes={
-                                      images.length === 1
-                                        ? "(max-width: 640px) 320px, 384px"
-                                        : "(max-width: 640px) 156px, (max-width: 1024px) 220px, 240px"
-                                    }
-                                    loading="lazy"
-                                    className="object-contain transition-transform duration-300 group-hover:scale-[1.03]"
-                                  />
-                                </span>
+                                <Image
+                                  src={singleImg.url}
+                                  alt={singleImg.alt_pl || String(title)}
+                                  fill
+                                  quality={55}
+                                  sizes="(max-width: 640px) 320px, 384px"
+                                  loading="lazy"
+                                  onLoad={(e) => handleImageLoad(singleImg.url, e)}
+                                  className="object-cover object-[50%_28%] transition-transform duration-300 group-hover:scale-[1.03]"
+                                />
                               </button>
-                            ))}
+                            </div>
+                          );
+                        }
+
+                        const gridColsClass =
+                          images.length === 2
+                            ? hasMixedTwo
+                              ? "grid grid-cols-3 gap-2 auto-rows-[200px] sm:auto-rows-[240px]"
+                              : "grid grid-cols-2 gap-2 auto-rows-[190px] sm:auto-rows-[220px]"
+                            : isFeaturedSpan && images.length >= 5
+                              ? "grid grid-flow-dense grid-cols-2 gap-2 auto-rows-[130px] sm:grid-cols-4 sm:auto-rows-[150px] lg:grid-cols-6 lg:auto-rows-[160px]"
+                              : "grid grid-flow-dense grid-cols-2 gap-2 auto-rows-[130px] sm:grid-cols-4 sm:auto-rows-[150px]";
+
+                        return (
+                          <div className="mt-3 sm:mt-4">
+                            <div className={gridColsClass}>
+                              {images.map((img, idx) => {
+                                const ratio = imageRatios[img.url];
+                                const tileSpan = getCollageTileClass(
+                                  ratio,
+                                  idx,
+                                  images.length,
+                                  hasMixedTwo,
+                                );
+                                const isPortraitTile =
+                                  ratio !== undefined && ratio < 0.85;
+                                return (
+                                  <button
+                                    key={idx}
+                                    type="button"
+                                    onClick={() => setLightboxImage(img.url)}
+                                    aria-label={img.alt_pl || String(title)}
+                                    className={`group relative h-full w-full cursor-pointer overflow-hidden rounded-xl border border-border/75 bg-muted/40 text-left transition-colors hover:border-emerald-500/50 ${tileSpan}`}
+                                  >
+                                    <Image
+                                      src={img.url}
+                                      alt={img.alt_pl || String(title)}
+                                      fill
+                                      quality={55}
+                                      sizes={
+                                        isPortraitTile
+                                          ? "(max-width: 640px) 156px, 220px"
+                                          : "(max-width: 640px) 320px, 384px"
+                                      }
+                                      loading="lazy"
+                                      onLoad={(e) => handleImageLoad(img.url, e)}
+                                      className="object-cover object-[50%_28%] transition-transform duration-300 group-hover:scale-[1.03]"
+                                    />
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            {labels.photosCount && (
+                              <span className="mt-1.5 inline-block text-[10px] font-semibold text-muted-foreground">
+                                📷 {images.length} {labels.photosCount}
+                              </span>
+                            )}
                           </div>
-                          {labels.photosCount && (
-                            <span className="mt-1.5 inline-block text-[10px] font-semibold text-muted-foreground">
-                              📷 {images.length} {labels.photosCount}
-                            </span>
-                          )}
-                        </div>
-                      )}
+                        );
+                      })()}
                     </div>
 
                     {/* Stopka z autorem i przyciskiem rozwijania */}
