@@ -25,8 +25,8 @@ import {
   LANGUAGE_LABELS,
   type Language,
   type Messages,
-  getTranslations,
 } from "@/lib/translations";
+import { getInitialPolishTranslations } from "@/lib/translations-client";
 
 interface HeaderProps {
   currentLanguage?: Language;
@@ -109,7 +109,7 @@ export function Header({
     }
   };
 
-  const t = messages || getTranslations(lang);
+  const t = messages || getInitialPolishTranslations();
   const langKey = String(lang || "PL").toUpperCase() as Language;
 
   // W 100% zlokalizowana mapa identyfikatorów URL dla każdego z 4 języków
@@ -293,13 +293,12 @@ export function Header({
               href="/"
               prefetch={false}
               className="group flex min-w-0 shrink items-center gap-2 sm:gap-3"
-              aria-label={t?.header?.brandAria || brandName}
             >
               {/* Logo klubu zoptymalizowane pod LCP i rozmiar (Next.js Image) */}
               <div className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-zinc-200 bg-zinc-100 p-0.5 shadow-xs sm:h-9 sm:w-9 dark:border-zinc-700 dark:bg-zinc-800">
                 <Image
                   src="/branding/logo.avif"
-                  alt={brandName}
+                  alt=""
                   width={36}
                   height={36}
                   priority
@@ -358,9 +357,7 @@ export function Header({
                   type="button"
                   onClick={() => setIsLangDropdownOpen(!isLangDropdownOpen)}
                   aria-expanded={isLangDropdownOpen}
-                  aria-label={
-                    t?.header?.languageSwitcherAria || "Wybierz język"
-                  }
+                  aria-label={`${t?.header?.languageSwitcherAria || "Wybierz język"}: ${String(lang)}`}
                   className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-100/90 px-2 py-1.5 text-xs font-bold text-zinc-800 transition-colors hover:bg-zinc-200/90 sm:px-2.5 dark:border-zinc-700 dark:bg-zinc-800/90 dark:text-zinc-200 dark:hover:bg-zinc-700/90"
                 >
                   <Globe className="h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" />

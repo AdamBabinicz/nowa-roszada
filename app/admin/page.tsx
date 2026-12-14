@@ -872,7 +872,7 @@ export default function AdminPage() {
             <button
               type="submit"
               disabled={loading}
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-stone-900 px-5 py-3.5 text-xs font-bold text-white shadow-md transition-all hover:bg-stone-800 disabled:opacity-50 dark:bg-emerald-700 dark:hover:bg-emerald-600 cursor-pointer"
+              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-stone-900 px-5 py-3.5 text-xs font-bold text-white shadow-md transition-all hover:bg-stone-800 disabled:opacity-50 dark:bg-emerald-700 dark:hover:bg-emerald-700 cursor-pointer"
             >
               <LockKeyhole className="h-4 w-4" />
               <span>{loading ? "Weryfikacja..." : t.loginButton}</span>
@@ -890,7 +890,7 @@ export default function AdminPage() {
         <div
           className={`fixed top-5 right-5 z-50 flex items-center gap-2.5 rounded-2xl px-5 py-3 text-xs font-bold text-white shadow-2xl transition-all ${
             notification.type === "success"
-              ? "bg-emerald-700 dark:bg-emerald-600"
+              ? "bg-emerald-700 dark:bg-emerald-700"
               : "bg-red-700 dark:bg-red-600"
           }`}
         >
@@ -1170,7 +1170,7 @@ export default function AdminPage() {
                         {t.photosHint}
                       </p>
                     </div>
-                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-stone-900 px-3.5 py-2 text-xs font-bold text-white transition-all hover:bg-stone-800 dark:bg-emerald-700 dark:hover:bg-emerald-600">
+                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-stone-900 px-3.5 py-2 text-xs font-bold text-white transition-all hover:bg-stone-800 dark:bg-emerald-700 dark:hover:bg-emerald-700">
                       <Upload className="h-3.5 w-3.5" />
                       <span>{t.addPhotosButton}</span>
                       <input
@@ -1241,7 +1241,7 @@ export default function AdminPage() {
                   className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-xs font-bold text-white shadow-md transition-all disabled:opacity-50 cursor-pointer ${
                     editingId
                       ? "bg-amber-600 hover:bg-amber-700"
-                      : "bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+                      : "bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-500"
                   }`}
                 >
                   <Send className="h-3.5 w-3.5" />
@@ -1605,7 +1605,7 @@ export default function AdminPage() {
                   className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-xs font-bold text-white shadow-md transition-all disabled:opacity-50 cursor-pointer ${
                     editingTournamentId
                       ? "bg-amber-600 hover:bg-amber-700"
-                      : "bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+                      : "bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-500"
                   }`}
                 >
                   <Send className="h-3.5 w-3.5" />

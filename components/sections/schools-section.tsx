@@ -118,7 +118,7 @@ export function SchoolsSection({ messages: t }: SchoolsSectionProps) {
                 onClick={() => setActiveFilter(option.key)}
                 className={`shrink-0 whitespace-nowrap rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all ${
                   isActive
-                    ? "bg-emerald-700 text-white shadow-xs dark:bg-emerald-600"
+                    ? "bg-emerald-700 text-white shadow-xs dark:bg-emerald-700"
                     : "border border-border/70 bg-muted/50 text-foreground hover:bg-accent hover:text-foreground"
                 }`}
               >
@@ -187,7 +187,7 @@ export function SchoolsSection({ messages: t }: SchoolsSectionProps) {
               <div className="mt-4 border-t border-border/40 pt-3 sm:mt-5 sm:pt-3.5">
                 <a
                   href="#contact"
-                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-border/70 bg-muted/30 py-2 text-xs font-bold text-foreground transition-colors group-hover:border-emerald-700 group-hover:bg-emerald-700 group-hover:text-white dark:group-hover:border-emerald-600 dark:group-hover:bg-emerald-600"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-border/70 bg-muted/30 py-2 text-xs font-bold text-foreground transition-colors group-hover:border-emerald-700 group-hover:bg-emerald-700 group-hover:text-white dark:group-hover:border-emerald-700 dark:group-hover:bg-emerald-700"
                 >
                   <span>{t.schools.cardLink}</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

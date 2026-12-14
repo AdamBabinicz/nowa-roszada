@@ -21,7 +21,7 @@
 - [Strona Główna](https://roszada.radom.pl/): Oficjalna strona klubu i aktualności
 - [Aktualności](https://roszada.radom.pl/#news): Bieżące komunikaty turniejowe, relacje z zawodów i sukcesy wychowanków
 - [Szkoły i Sekcje](https://roszada.radom.pl/#szkoly): Lista szkół podstawowych w Radomiu z aktywnymi sekcjami UKS Roszada
-- [Harmonogram treningów](https://roszada.radom.pl/#harmonogram): Dni i godziny zajęć dla poszczególnych grup wiekowych
+- [Harmonogram treningów](https://roszada.radom.pl/#treningi): Dni i godziny zajęć dla poszczególnych grup wiekowych
 - [Turnieje](https://roszada.radom.pl/#turnieje): Kalendarz nadchodzących zawodów szachowych i zapisy
 - [Galeria zdjęć](https://roszada.radom.pl/#galeria): Fotorelacje z turniejów i treningów
 - [Kontakt i zapisy](https://roszada.radom.pl/#kontakt): Formularz zgłoszeniowy i dane kontaktowe

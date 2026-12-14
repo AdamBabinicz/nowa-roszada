@@ -171,7 +171,7 @@ export default function RootLayout({
         {process.env.NODE_ENV === "production" && (
           <>
             {/* Vercel Web Analytics */}
-            <Analytics />
+            {process.env.VERCEL === "1" && <Analytics />}
 
             {/* Google Consent Mode v2 + Inicjalizacja GA4 */}
             <Script
@@ -181,6 +181,7 @@ export default function RootLayout({
                 __html: `
                   window.dataLayer = window.dataLayer || [];
                   function gtag(){dataLayer.push(arguments);}
+                  window.gtag = gtag;
 
                   // Odczytanie wcześniejszej zgody z ciasteczka 'roszada_consent'
                   var hasConsent = document.cookie.indexOf('roszada_consent=accepted') !== -1;
@@ -209,15 +210,26 @@ export default function RootLayout({
                   gtag('config', 'G-1R6BR7E5DG', {
                     page_path: window.location.pathname,
                   });
+
+                  var gtagLoaded = false;
+                  function loadGtag() {
+                    if (gtagLoaded) return;
+                    gtagLoaded = true;
+                    var s = document.createElement('script');
+                    s.async = true;
+                    s.src = 'https://www.googletagmanager.com/gtag/js?id=G-1R6BR7E5DG';
+                    document.head.appendChild(s);
+                  }
+                  ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function(evt) {
+                    window.addEventListener(evt, loadGtag, { once: true, passive: true });
+                  });
+                  window.setTimeout(loadGtag, 6000);
                 `,
               }}
             />
 
             {/* Skrypt biblioteki Google Analytics 4 */}
-            <Script
-              strategy="afterInteractive"
-              src="https://www.googletagmanager.com/gtag/js?id=G-1R6BR7E5DG"
-            />
+
           </>
         )}
       </body>

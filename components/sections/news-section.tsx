@@ -199,9 +199,21 @@ export function NewsSection({
       }
     }
 
-    silentSync();
+    const win = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    let idleId: number | undefined;
+    let timerId: number | undefined;
+    const startTimer = window.setTimeout(() => {
+      if (typeof win.requestIdleCallback === "function") {
+        idleId = win.requestIdleCallback(() => { void silentSync(); }, { timeout: 3000 });
+      } else {
+        timerId = window.setTimeout(() => { void silentSync(); }, 1000);
+      }
+    }, 1800);
 
     return () => {
+      window.clearTimeout(startTimer);
+      if (timerId) window.clearTimeout(timerId);
+      if (idleId && typeof win.cancelIdleCallback === "function") win.cancelIdleCallback(idleId);
       active = false;
     };
   }, []);
@@ -368,7 +380,7 @@ export function NewsSection({
                 onClick={() => setActiveCategory(cat.id)}
                 className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all sm:px-4 sm:py-2 ${
                   activeCategory === cat.id
-                    ? "bg-emerald-700 text-white shadow-sm dark:bg-emerald-600"
+                    ? "bg-emerald-700 text-white shadow-sm dark:bg-emerald-700"
                     : "border border-border/70 bg-card text-muted-foreground hover:bg-accent hover:text-foreground"
                 }`}
               >
@@ -468,21 +480,23 @@ export function NewsSection({
                         <div className="mt-3 sm:mt-4">
                           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                             {images.map((img, idx) => (
-                              <div
+                              <button
                                 key={idx}
+                                type="button"
                                 onClick={() => setLightboxImage(img.url)}
-                                className="group relative aspect-[4/3] cursor-pointer overflow-hidden rounded-xl border border-border/80 bg-muted"
+                                aria-label={img.alt_pl || String(title)}
+                                className="group relative aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-xl border border-border/80 bg-muted text-left"
                               >
                                 <Image
                                   src={img.url}
                                   alt={img.alt_pl || String(title)}
-                                  width={360}
-                                  height={270}
-                                  sizes="(max-width: 640px) 160px, (max-width: 1024px) 240px, 360px"
+                                  fill
+                                  quality={55}
+                                  sizes="(max-width: 640px) 156px, (max-width: 1024px) 220px, 240px"
                                   loading="lazy"
-                                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                  className="object-cover transition-transform duration-300 group-hover:scale-105"
                                 />
-                              </div>
+                              </button>
                             ))}
                           </div>
                           {labels.photosCount && (

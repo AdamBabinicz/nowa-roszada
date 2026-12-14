@@ -325,8 +325,21 @@ export function GallerySection({ messages: t }: GallerySectionProps) {
         // Cichy fallback na dane ze słownika t.gallery.items
       }
     }
-    loadGalleryFromNeon();
+    const win = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    let idleId: number | undefined;
+    let timerId: number | undefined;
+    let startTimer: number | undefined;
+    startTimer = window.setTimeout(() => {
+      if (typeof win.requestIdleCallback === "function") {
+        idleId = win.requestIdleCallback(() => { void loadGalleryFromNeon(); }, { timeout: 3000 });
+      } else {
+        timerId = window.setTimeout(() => { void loadGalleryFromNeon(); }, 1000);
+      }
+    }, 1800);
     return () => {
+      if (startTimer) window.clearTimeout(startTimer);
+      if (timerId) window.clearTimeout(timerId);
+      if (idleId && typeof win.cancelIdleCallback === "function") win.cancelIdleCallback(idleId);
       active = false;
     };
   }, []);
@@ -552,7 +565,7 @@ export function GallerySection({ messages: t }: GallerySectionProps) {
             onClick={() => setSelectedCategory("ALL")}
             className={`shrink-0 whitespace-nowrap rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all ${
               selectedCategory === "ALL"
-                ? "bg-emerald-700 text-white shadow-xs dark:bg-emerald-600"
+                ? "bg-emerald-700 text-white shadow-xs dark:bg-emerald-700"
                 : "border border-border/60 bg-muted/30 text-muted-foreground hover:bg-accent hover:text-foreground"
             }`}
           >
@@ -566,7 +579,7 @@ export function GallerySection({ messages: t }: GallerySectionProps) {
               onClick={() => setSelectedCategory(idx)}
               className={`shrink-0 whitespace-nowrap rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all ${
                 selectedCategory === idx
-                  ? "bg-emerald-700 text-white shadow-xs dark:bg-emerald-600"
+                  ? "bg-emerald-700 text-white shadow-xs dark:bg-emerald-700"
                   : "border border-border/60 bg-muted/30 text-muted-foreground hover:bg-accent hover:text-foreground"
               }`}
             >

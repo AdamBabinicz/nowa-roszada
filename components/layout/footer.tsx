@@ -278,6 +278,7 @@ export function Footer({
 
             <Link
               href="/admin"
+              prefetch={false}
               className="transition-colors hover:text-foreground"
             >
               {t.footer.links.admin}

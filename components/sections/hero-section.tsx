@@ -130,7 +130,7 @@ export function HeroSection({
               {findSectionLabel && (
                 <a
                   href={anchors.schools}
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-900/15 transition-all hover:bg-emerald-800 hover:shadow-xl sm:py-3.5 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-900/15 transition-all hover:bg-emerald-800 hover:shadow-xl sm:py-3.5 dark:bg-emerald-700 dark:hover:bg-emerald-500"
                 >
                   <span>{findSectionLabel}</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

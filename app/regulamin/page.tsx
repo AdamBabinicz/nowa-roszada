@@ -44,7 +44,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const t = getTranslations(language);
 
   return {
-    title: `${t.termsPage.title} | UKS Roszada Radom`,
+    title: t.termsPage.title,
     description: t.termsPage.lead,
     alternates: {
       canonical: TERMS_URLS[language],

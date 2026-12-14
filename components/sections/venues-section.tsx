@@ -143,7 +143,7 @@ export function VenuesSection({ messages: t }: VenuesSectionProps) {
                 <div className="mt-4 border-t border-border/40 pt-3 sm:mt-4.5 sm:pt-3.5">
                   <a
                     href="#contact"
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-border/80 bg-background/80 py-2 text-xs font-bold text-foreground transition-colors group-hover:border-emerald-700 group-hover:bg-emerald-700 group-hover:text-white dark:group-hover:border-emerald-600 dark:group-hover:bg-emerald-600"
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-border/80 bg-background/80 py-2 text-xs font-bold text-foreground transition-colors group-hover:border-emerald-700 group-hover:bg-emerald-700 group-hover:text-white dark:group-hover:border-emerald-700 dark:group-hover:bg-emerald-700"
                   >
                     <span>{t.venues.cardLink}</span>
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -158,7 +158,7 @@ export function VenuesSection({ messages: t }: VenuesSectionProps) {
         <div className="mt-8 rounded-2xl border border-border/70 bg-muted/40 p-4 backdrop-blur-xs sm:mt-10 sm:p-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-700 text-white dark:bg-emerald-600">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-700 text-white dark:bg-emerald-700">
                 <MapPin className="h-5 w-5" aria-hidden="true" />
               </div>
               <div>

@@ -111,7 +111,7 @@ export function ParentsSection({ messages: t }: ParentsSectionProps) {
             <div className="mt-6 border-t border-border/50 pt-5 sm:mt-7 sm:pt-6">
               <a
                 href="#contact"
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-bold text-white shadow-md transition-all hover:bg-emerald-800 hover:shadow-lg sm:py-3 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-bold text-white shadow-md transition-all hover:bg-emerald-800 hover:shadow-lg sm:py-3 dark:bg-emerald-700 dark:hover:bg-emerald-500"
               >
                 <span>{t.parents.cta}</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -213,7 +213,7 @@ export function ParentsSection({ messages: t }: ParentsSectionProps) {
                   onClick={() => copyToClipboard(CLUB_CONTACT.krs, "krs")}
                   className={`mt-3.5 inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:mt-4 ${
                     copiedKrs
-                      ? "bg-emerald-700 text-white dark:bg-emerald-600"
+                      ? "bg-emerald-700 text-white dark:bg-emerald-700"
                       : "border border-border/80 bg-muted/40 text-foreground hover:bg-accent"
                   }`}
                 >
@@ -255,7 +255,7 @@ export function ParentsSection({ messages: t }: ParentsSectionProps) {
                   }
                   className={`mt-3.5 inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all sm:mt-4 ${
                     copiedTarget
-                      ? "bg-emerald-700 text-white dark:bg-emerald-600"
+                      ? "bg-emerald-700 text-white dark:bg-emerald-700"
                       : "border border-border/80 bg-muted/40 text-foreground hover:bg-accent"
                   }`}
                 >

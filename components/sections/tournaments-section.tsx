@@ -54,8 +54,21 @@ export function TournamentsSection({
       }
     }
 
-    fetchTournamentsFromDb();
+    const win = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    let idleId: number | undefined;
+    let timerId: number | undefined;
+    let startTimer: number | undefined;
+    startTimer = window.setTimeout(() => {
+      if (typeof win.requestIdleCallback === "function") {
+        idleId = win.requestIdleCallback(() => { void fetchTournamentsFromDb(); }, { timeout: 3000 });
+      } else {
+        timerId = window.setTimeout(() => { void fetchTournamentsFromDb(); }, 1000);
+      }
+    }, 1800);
     return () => {
+      if (startTimer) window.clearTimeout(startTimer);
+      if (timerId) window.clearTimeout(timerId);
+      if (idleId && typeof win.cancelIdleCallback === "function") win.cancelIdleCallback(idleId);
       isMounted = false;
     };
   }, []);
@@ -183,7 +196,7 @@ export function TournamentsSection({
                 onClick={() => setFilter(opt.key)}
                 className={`shrink-0 whitespace-nowrap rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all ${
                   isActive
-                    ? "bg-emerald-700 text-white shadow-xs dark:bg-emerald-600"
+                    ? "bg-emerald-700 text-white shadow-xs dark:bg-emerald-700"
                     : "border border-border/60 bg-muted/30 text-muted-foreground hover:bg-accent hover:text-foreground"
                 }`}
               >
@@ -258,7 +271,7 @@ export function TournamentsSection({
                 <button
                   type="button"
                   onClick={() => handleOpenTournament(tournament)}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border/80 bg-background px-4 py-2 text-xs font-bold text-foreground shadow-xs transition-colors hover:border-emerald-700 hover:bg-emerald-700 hover:text-white sm:w-auto sm:py-2.5 dark:hover:border-emerald-600 dark:hover:bg-emerald-600 cursor-pointer"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border/80 bg-background px-4 py-2 text-xs font-bold text-foreground shadow-xs transition-colors hover:border-emerald-700 hover:bg-emerald-700 hover:text-white sm:w-auto sm:py-2.5 dark:hover:border-emerald-700 dark:hover:bg-emerald-700 cursor-pointer"
                   aria-label={`${tournament.title} - ${t.tournaments.signupCta}`}
                 >
                   <span>{t.tournaments.signupCta}</span>

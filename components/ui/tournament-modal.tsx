@@ -419,7 +419,7 @@ export function TournamentModal({
                   href={rawUrls[0]}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-5 py-3 text-xs font-bold text-white shadow-md transition-all hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 sm:text-sm"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-5 py-3 text-xs font-bold text-white shadow-md transition-all hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-500 sm:text-sm"
                 >
                   <span>{extra.groupA}</span>
                   <ExternalLink className="h-4 w-4" />
@@ -439,7 +439,7 @@ export function TournamentModal({
                 href={rawUrls[0]}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-5 py-3 text-xs font-bold text-white shadow-md transition-all hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 sm:text-sm"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-5 py-3 text-xs font-bold text-white shadow-md transition-all hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-500 sm:text-sm"
               >
                 <span>{m.registerOnlineBtn}</span>
                 <ExternalLink className="h-4 w-4" />
@@ -448,7 +448,7 @@ export function TournamentModal({
               <a
                 href="#contact"
                 onClick={onClose}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-5 py-3 text-xs font-bold text-white shadow-md transition-all hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 sm:text-sm"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-5 py-3 text-xs font-bold text-white shadow-md transition-all hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-500 sm:text-sm"
               >
                 <Mail className="h-4 w-4" />
                 <span>{m.contactClubBtn}</span>

@@ -235,7 +235,7 @@ export function CookieBanner({
               <button
                 type="button"
                 onClick={handleSaveSelected}
-                className="inline-flex items-center gap-1 rounded-xl bg-emerald-700 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+                className="inline-flex items-center gap-1 rounded-xl bg-emerald-700 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-500"
               >
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{t.cookies.saveSelected}</span>
@@ -253,7 +253,7 @@ export function CookieBanner({
               <button
                 type="button"
                 onClick={handleAcceptAll}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-500"
               >
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{t.cookies.acceptAll}</span>

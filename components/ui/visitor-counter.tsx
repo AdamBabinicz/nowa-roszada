@@ -41,9 +41,21 @@ export function VisitorCounter({
       }
     }
 
-    recordOrFetchVisit();
+    const win = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    let idleId: number | undefined;
+    let timerId: number | undefined;
+    const startTimer = window.setTimeout(() => {
+      if (typeof win.requestIdleCallback === "function") {
+        idleId = win.requestIdleCallback(() => { void recordOrFetchVisit(); }, { timeout: 3000 });
+      } else {
+        timerId = window.setTimeout(() => { void recordOrFetchVisit(); }, 1000);
+      }
+    }, 1800);
 
     return () => {
+      window.clearTimeout(startTimer);
+      if (timerId) window.clearTimeout(timerId);
+      if (idleId && typeof win.cancelIdleCallback === "function") win.cancelIdleCallback(idleId);
       isMounted = false;
     };
   }, []);
