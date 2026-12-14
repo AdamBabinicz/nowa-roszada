@@ -345,7 +345,7 @@ export function NewsSection({
             width={1200}
             height={900}
             decoding="async"
-            className="max-h-[90vh] max-w-[95vw] rounded-xl object-contain shadow-2xl"
+            className="h-auto w-auto max-h-[90vh] max-w-[95vw] rounded-xl object-contain shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           />
         </div>
@@ -475,27 +475,41 @@ export function NewsSection({
                         </div>
                       )}
 
-                      {/* Galeria zdjęć (Next.js Image z elastycznymi sizes) */}
+                      {/* Galeria zdjęć (Next.js Image — uniwersalne dopasowanie pion + poziom bez przycinania) */}
                       {images.length > 0 && (
                         <div className="mt-3 sm:mt-4">
-                          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                          <div
+                            className={
+                              images.length === 1
+                                ? "grid max-w-sm grid-cols-1"
+                                : images.length === 2 || images.length === 4
+                                  ? "grid grid-cols-2 gap-2.5"
+                                  : "grid grid-cols-2 gap-2 sm:grid-cols-3"
+                            }
+                          >
                             {images.map((img, idx) => (
                               <button
                                 key={idx}
                                 type="button"
                                 onClick={() => setLightboxImage(img.url)}
                                 aria-label={img.alt_pl || String(title)}
-                                className="group relative aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-xl border border-border/80 bg-muted text-left"
+                                className="group relative aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-xl border border-border/80 bg-gradient-to-br from-zinc-100 via-zinc-200/75 to-zinc-100 p-1.5 text-left dark:from-zinc-900 dark:via-zinc-950 dark:to-zinc-900"
                               >
-                                <Image
-                                  src={img.url}
-                                  alt={img.alt_pl || String(title)}
-                                  fill
-                                  quality={55}
-                                  sizes="(max-width: 640px) 156px, (max-width: 1024px) 220px, 240px"
-                                  loading="lazy"
-                                  className="object-cover object-top transition-transform duration-300 group-hover:scale-105"
-                                />
+                                <span className="relative block h-full w-full overflow-hidden rounded-lg">
+                                  <Image
+                                    src={img.url}
+                                    alt={img.alt_pl || String(title)}
+                                    fill
+                                    quality={55}
+                                    sizes={
+                                      images.length === 1
+                                        ? "(max-width: 640px) 320px, 384px"
+                                        : "(max-width: 640px) 156px, (max-width: 1024px) 220px, 240px"
+                                    }
+                                    loading="lazy"
+                                    className="object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+                                  />
+                                </span>
                               </button>
                             ))}
                           </div>
