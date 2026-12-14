@@ -494,7 +494,7 @@ export function NewsSection({
                                   quality={55}
                                   sizes="(max-width: 640px) 156px, (max-width: 1024px) 220px, 240px"
                                   loading="lazy"
-                                  className="object-cover transition-transform duration-300 group-hover:scale-105"
+                                  className="object-cover object-top transition-transform duration-300 group-hover:scale-105"
                                 />
                               </button>
                             ))}

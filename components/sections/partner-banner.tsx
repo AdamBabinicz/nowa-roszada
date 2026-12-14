@@ -213,7 +213,7 @@ export function PartnerBanner({ messages: t }: PartnerBannerProps) {
         "Fundator nagród turniejowych i wsparcie rzeczowo-finansowe zawodów UKS Roszada.",
       url: "https://pranie-dywanow.j.pl/",
       hasCustomLogo: false,
-      logoSrc: "/partners/sp.avif",
+      logoSrc: "/partners/sp.png",
     },
     {
       id: "slodkolandia",
