@@ -298,7 +298,7 @@ export function Header({
               <div className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-zinc-200 bg-zinc-100 p-0.5 shadow-xs sm:h-9 sm:w-9 dark:border-zinc-700 dark:bg-zinc-800">
                 <Image
                   src="/branding/logo.avif"
-                  alt=""
+                  alt="logo UKS Roszada Radom"
                   width={36}
                   height={36}
                   priority
