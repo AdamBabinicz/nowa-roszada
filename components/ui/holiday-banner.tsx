@@ -89,17 +89,19 @@ function FestiveTreeEmblem() {
 export function HolidayBanner({
   currentLanguage = "PL",
 }: HolidayBannerProps) {
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(true);
 
   useEffect(() => {
     const today = getTodayWarsawIso();
-    if (today < HOLIDAY_START_ISO || today > HOLIDAY_END_ISO) return;
+    let dismissed = false;
     try {
-      if (window.localStorage.getItem(DISMISS_KEY) === "1") return;
+      dismissed = window.localStorage.getItem(DISMISS_KEY) === "1";
     } catch {
       // ignore storage errors
     }
-    setVisible(true);
+    if (today < HOLIDAY_START_ISO || today > HOLIDAY_END_ISO || dismissed) {
+      setVisible(false);
+    }
   }, []);
 
   if (!visible) return null;
