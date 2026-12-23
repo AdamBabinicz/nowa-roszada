@@ -392,6 +392,12 @@ export default function AdminPage() {
   const [editingTournamentId, setEditingTournamentId] = useState<number | null>(
     null,
   );
+  const [pendingDeleteNewsId, setPendingDeleteNewsId] = useState<number | null>(
+    null,
+  );
+  const [pendingDeleteTournamentId, setPendingDeleteTournamentId] = useState<
+    number | null
+  >(null);
   const [tournSlug, setTournSlug] = useState("");
   const [tournTitle, setTournTitle] = useState("");
   const [tournCategory, setTournCategory] = useState("memorial");
@@ -763,7 +769,7 @@ export default function AdminPage() {
   };
 
   const handleDeleteTournament = async (id: number) => {
-    if (!window.confirm(t.deleteConfirm)) return;
+    setPendingDeleteTournamentId(null);
 
     try {
       const res = await fetch(`/api/tournaments?id=${id}`, {
@@ -978,7 +984,7 @@ export default function AdminPage() {
   };
 
   const handleDeleteNews = async (id: number) => {
-    if (!window.confirm(t.deleteConfirm)) return;
+    setPendingDeleteNewsId(null);
 
     try {
       const res = await fetch(`/api/news?id=${id}`, { method: "DELETE" });
@@ -1557,14 +1563,33 @@ export default function AdminPage() {
                           <Edit2 className="h-3 w-3" />
                           <span>{t.editAction}</span>
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteNews(item.id)}
-                          className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-red-600 hover:bg-red-500/10 cursor-pointer"
-                        >
-                          <Trash2 className="h-3 w-3" />
-                          <span>{t.deleteAction}</span>
-                        </button>
+                        {pendingDeleteNewsId === item.id ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteNews(item.id)}
+                              className="inline-flex items-center gap-1 rounded-lg bg-red-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-red-700 cursor-pointer"
+                            >
+                              <span>Potwierdź</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setPendingDeleteNewsId(null)}
+                              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-muted-foreground hover:bg-accent cursor-pointer"
+                            >
+                              <span>Anuluj</span>
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setPendingDeleteNewsId(item.id)}
+                            className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-red-600 hover:bg-red-500/10 cursor-pointer"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                            <span>{t.deleteAction}</span>
+                          </button>
+                        )}
                       </div>
                     </div>
                   );
@@ -2050,14 +2075,33 @@ export default function AdminPage() {
                         <Edit2 className="h-3 w-3" />
                         <span>Edytuj regulamin</span>
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteTournament(item.id)}
-                        className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-red-600 hover:bg-red-500/10 cursor-pointer"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                        <span>Usuń</span>
-                      </button>
+                      {pendingDeleteTournamentId === item.id ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteTournament(item.id)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-red-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-red-700 cursor-pointer"
+                          >
+                            <span>Potwierdź</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setPendingDeleteTournamentId(null)}
+                            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-muted-foreground hover:bg-accent cursor-pointer"
+                          >
+                            <span>Anuluj</span>
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setPendingDeleteTournamentId(item.id)}
+                          className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-red-600 hover:bg-red-500/10 cursor-pointer"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                          <span>Usuń</span>
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))}
