@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   Calendar,
@@ -64,6 +64,33 @@ const MODAL_EXTRA_LABELS: Record<
   },
 };
 
+function sanitizeSafeUrl(rawUrl: string): string | null {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+
+  if (trimmed.startsWith("#")) {
+    return trimmed;
+  }
+
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+    return trimmed;
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    if (
+      parsed.protocol === "https:" ||
+      parsed.protocol === "http:" ||
+      parsed.protocol === "mailto:"
+    ) {
+      return parsed.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export function TournamentModal({
   tournament,
   isOpen,
@@ -73,7 +100,7 @@ export function TournamentModal({
 }: TournamentModalProps) {
   const [copied, setCopied] = useState(false);
   const [mounted, setMounted] = useState(false);
-
+  const copyTimerRef = useRef<number | null>(null);
   const extra = MODAL_EXTRA_LABELS[currentLanguage] ?? MODAL_EXTRA_LABELS.PL;
 
   // Bezpieczne pobranie tłumaczeń z fallbackami
@@ -101,21 +128,23 @@ export function TournamentModal({
 
   useEffect(() => {
     setMounted(true);
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
   }, []);
 
   useEffect(() => {
     if (!isOpen) return;
-
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         onClose();
       }
     };
-
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", handleKeyDown);
-
     return () => {
       document.body.style.overflow = originalOverflow;
       window.removeEventListener("keydown", handleKeyDown);
@@ -125,16 +154,25 @@ export function TournamentModal({
   if (!mounted || !isOpen || !tournament) return null;
 
   const handleCopyLink = () => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || !navigator.clipboard) return;
     const url = new URL(window.location.href);
     if (tournament.id) {
       url.searchParams.set("turniej", tournament.id);
     }
-    navigator.clipboard.writeText(url.toString());
-    setCopied(true);
-    setTimeout(() => {
-      setCopied(false);
-    }, 2500);
+    navigator.clipboard
+      .writeText(url.toString())
+      .then(() => {
+        setCopied(true);
+        if (copyTimerRef.current !== null) {
+          window.clearTimeout(copyTimerRef.current);
+        }
+        copyTimerRef.current = window.setTimeout(() => {
+          setCopied(false);
+        }, 2500);
+      })
+      .catch(() => {
+        // Cichy fallback przy braku uprawnień do schowka
+      });
   };
 
   const handlePrint = () => {
@@ -144,30 +182,35 @@ export function TournamentModal({
   };
 
   const parseInlineStyles = (text: string) => {
-    // 1. Parsowanie linków markdown [tekst](url)
+    // 1. Parsowanie linków markdown [tekst](url) z walidacją protokołu
     const linkRegex = /\[(.*?)\]\((.*?)\)/g;
     const parts = [];
     let lastIndex = 0;
     let match;
-
     while ((match = linkRegex.exec(text)) !== null) {
       if (match.index > lastIndex) {
         parts.push(text.slice(lastIndex, match.index));
       }
-      parts.push(
-        <a
-          key={match.index}
-          href={match[2]}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-bold text-emerald-700 underline decoration-emerald-500/50 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
-        >
-          {match[1]} ↗
-        </a>,
-      );
+      const safeHref = sanitizeSafeUrl(match[2]);
+      if (safeHref) {
+        parts.push(
+          <a
+            key={match.index}
+            href={safeHref}
+            target={safeHref.startsWith("http") ? "_blank" : undefined}
+            rel={
+              safeHref.startsWith("http") ? "noopener noreferrer" : undefined
+            }
+            className="font-bold text-emerald-700 underline decoration-emerald-500/50 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
+          >
+            {match[1]} ↗
+          </a>,
+        );
+      } else {
+        parts.push(match[1]);
+      }
       lastIndex = match.index + match[0].length;
     }
-
     if (lastIndex < text.length) {
       parts.push(text.slice(lastIndex));
     }
@@ -175,7 +218,6 @@ export function TournamentModal({
     // 2. Parsowanie pogrubień **tekst**
     return parts.map((part, partIdx) => {
       if (typeof part !== "string") return part;
-
       const boldParts = part.split(/(\*\*.*?\*\*)/g);
       return boldParts.map((sub, i) => {
         if (sub.startsWith("**") && sub.endsWith("**")) {
@@ -210,7 +252,6 @@ export function TournamentModal({
           if (!trimmed) {
             return <div key={idx} className="h-1.5" />;
           }
-
           if (trimmed.startsWith("## ")) {
             return (
               <h3
@@ -221,7 +262,6 @@ export function TournamentModal({
               </h3>
             );
           }
-
           if (trimmed.startsWith("- ")) {
             const rawText = trimmed.replace("- ", "");
             return (
@@ -231,7 +271,6 @@ export function TournamentModal({
               </div>
             );
           }
-
           if (/^\d+\.\s/.test(trimmed)) {
             return (
               <div key={idx} className="flex items-start gap-2.5 pl-1">
@@ -244,18 +283,17 @@ export function TournamentModal({
               </div>
             );
           }
-
           return <p key={idx}>{parseInlineStyles(trimmed)}</p>;
         })}
       </div>
     );
   };
 
-  // Wykrywanie czy turniej ma 1 link, czy 2 grupy rozdzielone znakiem "|"
+  // Wykrywanie czy turniej ma 1 link, czy 2 grupy rozdzielone znakiem "|" (wyłącznie bezpieczne URL-e)
   const rawUrls = (tournament.registrationUrl || "")
     .split("|")
-    .map((u) => u.trim())
-    .filter(Boolean);
+    .map((u) => sanitizeSafeUrl(u))
+    .filter((u): u is string => u !== null);
 
   const modalContent = (
     <div
@@ -281,7 +319,6 @@ export function TournamentModal({
               <span>{m.badgeOfficial}</span>
             </span>
           </div>
-
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -301,7 +338,6 @@ export function TournamentModal({
                 </>
               )}
             </button>
-
             <button
               type="button"
               onClick={handlePrint}
@@ -310,7 +346,6 @@ export function TournamentModal({
             >
               <Printer className="h-4 w-4 text-muted-foreground" />
             </button>
-
             <button
               type="button"
               onClick={onClose}
@@ -336,7 +371,6 @@ export function TournamentModal({
                 {tournament.year}
               </span>
             </div>
-
             <div className="flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
@@ -348,14 +382,12 @@ export function TournamentModal({
                   </span>
                 )}
               </div>
-
               <h2
                 id="tournament-modal-title"
                 className="mt-2 text-xl font-bold tracking-tight text-foreground sm:text-2xl"
               >
                 {tournament.title}
               </h2>
-
               <div className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground sm:text-sm">
                 <MapPin className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
                 <span>{tournament.location}</span>
@@ -378,7 +410,6 @@ export function TournamentModal({
                   {tournament.pace || extra.perNotice}
                 </div>
               </div>
-
               <div className="rounded-2xl border border-border/80 bg-muted/30 p-3 sm:p-3.5">
                 <div className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
                   <Trophy className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
@@ -388,7 +419,6 @@ export function TournamentModal({
                   {tournament.rounds || extra.perNotice}
                 </div>
               </div>
-
               <div className="rounded-2xl border border-border/80 bg-muted/30 p-3 sm:p-3.5">
                 <div className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
                   <Coins className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
@@ -398,7 +428,6 @@ export function TournamentModal({
                   {tournament.entryFee || extra.seeReg}
                 </div>
               </div>
-
               <div className="rounded-2xl border border-border/80 bg-muted/30 p-3 sm:p-3.5">
                 <div className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
                   <Calendar className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
@@ -464,7 +493,6 @@ export function TournamentModal({
                 {m.fullTextTitle}
               </h3>
             </div>
-
             <div className="rounded-2xl border border-border/70 bg-card p-5 sm:p-7 shadow-xs">
               {renderMarkdown(tournament.regulationsMarkdown)}
             </div>

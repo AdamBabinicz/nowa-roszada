@@ -594,12 +594,13 @@ export function GallerySection({ messages: t }: GallerySectionProps) {
             const attribution = getLocalizedAttribution(photo, langCode);
             const slidesCount = photo.slides?.length || 1;
             return (
-              <div
+              <button
                 key={photo.id}
+                type="button"
                 onClick={() => openPhoto(photo)}
-                className="group relative cursor-pointer overflow-hidden rounded-2xl border border-border/70 bg-card shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-emerald-600/40 hover:shadow-xl"
+                className="group relative block w-full cursor-pointer overflow-hidden rounded-2xl border border-border/70 bg-card text-left shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-emerald-600/40 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
               >
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
+                <span className="relative block aspect-[4/3] w-full overflow-hidden bg-muted">
                   <img
                     src={photo.image}
                     alt={photo.title}
@@ -607,47 +608,50 @@ export function GallerySection({ messages: t }: GallerySectionProps) {
                     decoding="async"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     onError={(e) => {
-                      (e.target as HTMLImageElement).src = "/gallery/8.avif";
+                      const img = e.currentTarget;
+                      if (img.dataset.fallbackApplied) return;
+                      img.dataset.fallbackApplied = "1";
+                      img.src = "/gallery/8.avif";
                     }}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-80 transition-opacity group-hover:opacity-90" />
-
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-80 transition-opacity group-hover:opacity-90"
+                  />
                   {/* Lewy górny róg: Zlokalizowany Autor */}
-                  <div className="absolute top-2.5 left-2.5 flex max-w-[58%] items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-[10px] font-semibold text-white/95 backdrop-blur-xs">
+                  <span className="absolute top-2.5 left-2.5 flex max-w-[58%] items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-[10px] font-semibold text-white/95 backdrop-blur-xs">
                     <Camera
                       className="h-3 w-3 shrink-0 text-amber-300"
                       aria-hidden="true"
                     />
                     <span className="truncate">{attribution.author}</span>
-                  </div>
-
+                  </span>
                   {/* Prawy górny róg: Licznik zdjęć slajdera + Rok */}
-                  <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+                  <span className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
                     {slidesCount > 1 && (
-                      <div className="flex items-center gap-1 rounded-full bg-emerald-700/90 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-xs">
+                      <span className="flex items-center gap-1 rounded-full bg-emerald-700/90 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-xs">
                         <ImageIcon className="h-3 w-3" aria-hidden="true" />
                         <span>
                           {slidesCount} {sliderLabels.photosBadge}
                         </span>
-                      </div>
+                      </span>
                     )}
-                    <div className="rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-bold text-amber-300 backdrop-blur-xs">
+                    <span className="rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-bold text-amber-300 backdrop-blur-xs">
                       {photo.year}
-                    </div>
-                  </div>
-
+                    </span>
+                  </span>
                   {/* Kompaktowa dolna belka z opisem */}
-                  <div className="absolute right-3 bottom-3 left-3 text-white sm:right-3.5 sm:bottom-3.5 sm:left-3.5">
-                    <span className="text-[10px] font-bold tracking-wider text-amber-400 uppercase">
-                      {t.gallery.categories[photo.categoryIndex]} ·{" "}
+                  <span className="absolute right-3 bottom-3 left-3 block text-white sm:right-3.5 sm:bottom-3.5 sm:left-3.5">
+                    <span className="block text-[10px] font-bold tracking-wider text-amber-400 uppercase">
+                      {t.gallery.categories[photo.categoryIndex]} {"·"}{" "}
                       {photo.count}
                     </span>
-                    <h3 className="mt-0.5 line-clamp-2 text-sm font-bold leading-snug text-white sm:text-base">
+                    <span className="mt-0.5 block line-clamp-2 text-sm font-bold leading-snug text-white sm:text-base">
                       {photo.title}
-                    </h3>
-                  </div>
-                </div>
-              </div>
+                    </span>
+                  </span>
+                </span>
+              </button>
             );
           })}
         </div>

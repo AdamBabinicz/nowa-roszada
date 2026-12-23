@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { neonQuery } from "@/lib/db/neon";
 import { requireAdmin } from "@/lib/auth/session";
@@ -33,16 +34,59 @@ export interface NewsRow {
   updated_at?: string;
 }
 
-// Pomocnicza funkcja: wymusza nowoczesny format .avif dla plików z katalogu /upload/
+function isSafeImageUrl(url: string): boolean {
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+    return true;
+  }
+
+  if (/^data:image\/(avif|webp|png|jpeg);base64,/i.test(trimmed)) {
+    return true;
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+function normalizeLocalImageUrl(url: string): string {
+  const trimmed = url.trim();
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+    return trimmed.replace(/\.(jpg|jpeg|png)$/i, ".avif");
+  }
+  return trimmed;
+}
+
+// Pomocnicza funkcja: wymusza format .avif wyłącznie dla lokalnych ścieżek /...
 function ensureAvifFormat(images: NewsImage[] | null | undefined): NewsImage[] {
   if (!Array.isArray(images)) return [];
-  return images.map((img) => ({
-    ...img,
-    url:
-      typeof img.url === "string"
-        ? img.url.replace(/\.(jpg|jpeg|png)$/i, ".avif")
-        : img.url,
-  }));
+  return images
+    .filter(
+      (img): img is NewsImage =>
+        Boolean(img) &&
+        typeof img === "object" &&
+        typeof img.url === "string" &&
+        isSafeImageUrl(img.url),
+    )
+    .map((img) => ({
+      ...img,
+      url: normalizeLocalImageUrl(img.url),
+    }));
+}
+
+function parsePositiveInt(raw: unknown): number | null {
+  const num = Number(raw);
+  if (!Number.isInteger(num) || num <= 0) return null;
+  return num;
+}
+
+function isIsoDate(raw: unknown): raw is string {
+  return typeof raw === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw);
 }
 
 // GET: Pobiera wszystkie wiadomości posortowane wg ważności (is_pinned) i daty
@@ -75,7 +119,7 @@ export async function GET() {
       ORDER BY is_pinned DESC, date DESC, id DESC
     `);
 
-    // Automatyczna konwersja starych odwołań .jpg z bazy na istniejące .avif
+    // Automatyczna konwersja lokalnych odwołań .jpg/.png z bazy na istniejące .avif
     const optimizedRows = rows.map((row) => ({
       ...row,
       images: ensureAvifFormat(row.images),
@@ -114,15 +158,17 @@ export async function POST(request: Request) {
     }
 
     const slug =
-      body.slug ||
-      body.title_pl
+      (typeof body.slug === "string" && body.slug.trim()) ||
+      String(body.title_pl)
         .toLowerCase()
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .replace(/[^a-z0-9]+/g, "-")
-        .replace(/(^-|-$)+/g, "") + `-${Date.now().toString().slice(-4)}`;
+        .replace(/(^-|-$)+/g, "") + `-${randomBytes(3).toString("hex")}`;
 
-    const dateVal = body.date || new Date().toISOString().split("T")[0];
+    const dateVal = isIsoDate(body.date)
+      ? body.date
+      : new Date().toISOString().split("T")[0];
     const category = body.category || "Klub";
     const author = body.author || "Zarząd UKS Roszada";
     const isPinned = Boolean(body.is_pinned);
@@ -189,17 +235,29 @@ export async function PUT(request: Request) {
 
   try {
     const body = await request.json();
-
-    if (!body.id) {
+    const parsedId = parsePositiveInt(body.id);
+    if (!parsedId) {
       return NextResponse.json(
-        { success: false, error: "Brak ID artykułu do aktualizacji." },
+        { success: false, error: "Nieprawidłowe lub brakujące ID artykułu." },
+        { status: 400 },
+      );
+    }
+
+    if (!body.title_pl || !body.content_pl) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Tytuł i treść w języku polskim są wymagane.",
+        },
         { status: 400 },
       );
     }
 
     const optimizedImages = ensureAvifFormat(body.images || []);
     const imagesJson = JSON.stringify(optimizedImages);
-    const dateVal = body.date || new Date().toISOString().split("T")[0];
+    const dateVal = isIsoDate(body.date)
+      ? body.date
+      : new Date().toISOString().split("T")[0];
 
     const updated = await neonQuery<NewsRow>(
       `
@@ -243,7 +301,7 @@ export async function PUT(request: Request) {
         body.content_de || null,
         body.content_hu || null,
         imagesJson,
-        body.id,
+        parsedId,
       ],
     );
 
@@ -275,16 +333,15 @@ export async function DELETE(request: Request) {
 
   try {
     const { searchParams } = new URL(request.url);
-    const id = searchParams.get("id");
-
-    if (!id) {
+    const parsedId = parsePositiveInt(searchParams.get("id"));
+    if (!parsedId) {
       return NextResponse.json(
-        { success: false, error: "Wymagane ID artykułu." },
+        { success: false, error: "Wymagane poprawne ID artykułu." },
         { status: 400 },
       );
     }
 
-    await neonQuery("DELETE FROM roszada_news WHERE id = $1", [id]);
+    await neonQuery("DELETE FROM roszada_news WHERE id = $1", [parsedId]);
 
     return NextResponse.json({
       success: true,

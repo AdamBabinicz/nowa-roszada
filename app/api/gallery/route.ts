@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { neonQuery } from "@/lib/db/neon";
 import { requireAdmin } from "@/lib/auth/session";
@@ -43,9 +44,33 @@ export interface GalleryRow {
   updated_at?: string;
 }
 
+function isSafeImageUrl(url: string): boolean {
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+    return true;
+  }
+
+  if (/^data:image\/(avif|webp|png|jpeg);base64,/i.test(trimmed)) {
+    return true;
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
 function normalizeGalleryImageUrl(url: string): string {
   if (typeof url !== "string") return "";
-  return url.replace(/\.(jpg|jpeg|png)$/i, ".avif");
+  const trimmed = url.trim();
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+    return trimmed.replace(/\.(jpg|jpeg|png)$/i, ".avif");
+  }
+  return trimmed;
 }
 
 function normalizePhotos(photos: unknown): GalleryPhoto[] {
@@ -55,12 +80,23 @@ function normalizePhotos(photos: unknown): GalleryPhoto[] {
       (item): item is GalleryPhoto =>
         Boolean(item) &&
         typeof item === "object" &&
-        typeof (item as GalleryPhoto).url === "string",
+        typeof (item as GalleryPhoto).url === "string" &&
+        isSafeImageUrl((item as GalleryPhoto).url),
     )
     .map((item) => ({
       ...item,
       url: normalizeGalleryImageUrl(item.url),
     }));
+}
+
+function parsePositiveInt(raw: unknown): number | null {
+  const num = Number(raw);
+  if (!Number.isInteger(num) || num <= 0) return null;
+  return num;
+}
+
+function isIsoDate(raw: unknown): raw is string {
+  return typeof raw === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw);
 }
 
 // GET: Pobiera fotoreportaże posortowane chronologicznie (najnowsze na górze)
@@ -141,17 +177,32 @@ export async function POST(request: Request) {
       );
     }
 
+    if (typeof body.image !== "string" || !isSafeImageUrl(body.image)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Nieprawidłowy adres URL zdjęcia okładki.",
+        },
+        { status: 400 },
+      );
+    }
+
     const slug =
-      body.slug ||
-      body.title_pl
+      (typeof body.slug === "string" && body.slug.trim()) ||
+      String(body.title_pl)
         .toLowerCase()
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .replace(/[^a-z0-9]+/g, "-")
-        .replace(/(^-|-$)+/g, "") + `-${Date.now().toString().slice(-4)}`;
+        .replace(/(^-|-$)+/g, "") + `-${randomBytes(3).toString("hex")}`;
 
-    const eventDate = body.event_date || new Date().toISOString().split("T")[0];
+    const eventDate = isIsoDate(body.event_date)
+      ? body.event_date
+      : new Date().toISOString().split("T")[0];
     const year = String(body.year || eventDate.slice(0, 4));
+    const categoryIndex = Number.isInteger(Number(body.category_index))
+      ? Math.max(0, Number(body.category_index))
+      : 0;
     const photosJson = JSON.stringify(normalizePhotos(body.photos));
 
     const inserted = await neonQuery<GalleryRow>(
@@ -177,7 +228,7 @@ export async function POST(request: Request) {
         slug,
         eventDate,
         year,
-        Number(body.category_index ?? 0),
+        categoryIndex,
         body.is_published !== false,
         normalizeGalleryImageUrl(body.image),
         photosJson,
@@ -225,16 +276,31 @@ export async function PUT(request: Request) {
 
   try {
     const body = await request.json();
-
-    if (!body.id) {
+    const parsedId = parsePositiveInt(body.id);
+    if (!parsedId) {
       return NextResponse.json(
-        { success: false, error: "Brak ID wpisu galerii do aktualizacji." },
+        { success: false, error: "Nieprawidłowe lub brakujące ID wpisu galerii." },
         { status: 400 },
       );
     }
 
-    const eventDate = body.event_date || new Date().toISOString().split("T")[0];
+    if (typeof body.image !== "string" || !isSafeImageUrl(body.image)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Nieprawidłowy adres URL zdjęcia okładki.",
+        },
+        { status: 400 },
+      );
+    }
+
+    const eventDate = isIsoDate(body.event_date)
+      ? body.event_date
+      : new Date().toISOString().split("T")[0];
     const year = String(body.year || eventDate.slice(0, 4));
+    const categoryIndex = Number.isInteger(Number(body.category_index))
+      ? Math.max(0, Number(body.category_index))
+      : 0;
     const photosJson = JSON.stringify(normalizePhotos(body.photos));
 
     const updated = await neonQuery<GalleryRow>(
@@ -273,7 +339,7 @@ export async function PUT(request: Request) {
       [
         eventDate,
         year,
-        Number(body.category_index ?? 0),
+        categoryIndex,
         body.is_published !== false,
         normalizeGalleryImageUrl(body.image),
         photosJson,
@@ -297,7 +363,7 @@ export async function PUT(request: Request) {
         body.license_en || null,
         body.license_de || null,
         body.license_hu || null,
-        body.id,
+        parsedId,
       ],
     );
 
@@ -329,16 +395,15 @@ export async function DELETE(request: Request) {
 
   try {
     const { searchParams } = new URL(request.url);
-    const id = searchParams.get("id");
-
-    if (!id) {
+    const parsedId = parsePositiveInt(searchParams.get("id"));
+    if (!parsedId) {
       return NextResponse.json(
-        { success: false, error: "Wymagane ID wpisu galerii." },
+        { success: false, error: "Wymagane poprawne ID wpisu galerii." },
         { status: 400 },
       );
     }
 
-    await neonQuery("DELETE FROM roszada_gallery WHERE id = $1", [id]);
+    await neonQuery("DELETE FROM roszada_gallery WHERE id = $1", [parsedId]);
 
     return NextResponse.json({
       success: true,

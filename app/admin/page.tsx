@@ -652,14 +652,16 @@ export default function AdminPage() {
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     setImageError(null);
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
+    const fileList = e.target.files;
+    if (!fileList || fileList.length === 0) return;
+
+    const files = Array.from(fileList);
+    e.target.value = "";
 
     const maxKb = 50;
-    const newItems: PendingImage[] = [];
+    const validated: Array<{ file: File; sizeKb: number }> = [];
 
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
+    for (const file of files) {
       const sizeKb = Math.round(file.size / 1024);
       const isAvifOrWebp =
         file.type === "image/avif" ||
@@ -677,18 +679,31 @@ export default function AdminPage() {
         return;
       }
 
+      validated.push({ file, sizeKb });
+    }
+
+    const newItems: PendingImage[] = [];
+    let processed = 0;
+
+    for (const { file, sizeKb } of validated) {
       const reader = new FileReader();
       reader.onload = (event) => {
-        const resultUrl = event.target?.result as string;
-        newItems.push({
-          url: resultUrl,
-          name: file.name,
-          sizeKb: sizeKb,
-        });
-
-        if (newItems.length === files.length) {
+        const resultUrl = event.target?.result;
+        if (typeof resultUrl === "string") {
+          newItems.push({
+            url: resultUrl,
+            name: file.name,
+            sizeKb,
+          });
+        }
+        processed += 1;
+        if (processed === validated.length && newItems.length > 0) {
           setImages((prev) => [...prev, ...newItems]);
         }
+      };
+      reader.onerror = () => {
+        processed += 1;
+        setImageError(`${file.name}: Nie udało się odczytać pliku.`);
       };
       reader.readAsDataURL(file);
     }

@@ -29,12 +29,10 @@ export const metadata: Metadata = {
   description: META_DESCRIPTION,
   applicationName: "UKS Roszada Radom",
   authors: [{ name: "UKS Roszada Radom" }],
-
   // Relatywny link kanoniczny (poprawnie rozwiązuje się dla strony głównej i podstron)
   alternates: {
     canonical: "./",
   },
-
   // Pełna kontrola indeksowania przez roboty sieciowe
   robots: {
     index: true,
@@ -47,10 +45,8 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-
   // Połączenie z Web App Manifestem (PWA / instalacja na ekranie telefonu)
   manifest: "/site.webmanifest",
-
   // Pełna konfiguracja faviconów i ikon urządzeń
   icons: {
     icon: [
@@ -83,7 +79,6 @@ export const metadata: Metadata = {
       },
     ],
   },
-
   // Open Graph (Facebook, LinkedIn, Discord, Messenger)
   openGraph: {
     type: "website",
@@ -103,7 +98,6 @@ export const metadata: Metadata = {
       },
     ],
   },
-
   // Twitter / X Card
   twitter: {
     card: "summary_large_image",
@@ -164,7 +158,6 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-
         <ThemeProvider>{children}</ThemeProvider>
 
         {/* Analityka ładowana wyłącznie w środowisku produkcyjnym */}
@@ -183,25 +176,40 @@ export default function RootLayout({
                   function gtag(){dataLayer.push(arguments);}
                   window.gtag = gtag;
 
-                  // Odczytanie wcześniejszej zgody z ciasteczka 'roszada_consent'
-                  var hasConsent = document.cookie.indexOf('roszada_consent=accepted') !== -1;
+                  // Odczyt szczegółowych preferencji z localStorage z bezpiecznym fallbackiem do ciasteczka
+                  var analyticsGranted = false;
+                  var marketingGranted = false;
+                  try {
+                    var rawPrefs = window.localStorage.getItem('roszada_consent_preferences');
+                    if (rawPrefs) {
+                      var parsedPrefs = JSON.parse(rawPrefs);
+                      analyticsGranted = parsedPrefs && parsedPrefs.analytics === true;
+                      marketingGranted = parsedPrefs && parsedPrefs.marketing === true;
+                    } else if (document.cookie.indexOf('roszada_consent=accepted') !== -1) {
+                      analyticsGranted = true;
+                    }
+                  } catch (err) {
+                    if (document.cookie.indexOf('roszada_consent=accepted') !== -1) {
+                      analyticsGranted = true;
+                    }
+                  }
 
                   // Google Consent Mode v2: stan domyślny
                   gtag('consent', 'default', {
-                    'analytics_storage': hasConsent ? 'granted' : 'denied',
-                    'ad_storage': hasConsent ? 'granted' : 'denied',
-                    'ad_user_data': hasConsent ? 'granted' : 'denied',
-                    'ad_personalization': hasConsent ? 'granted' : 'denied'
+                    'analytics_storage': analyticsGranted ? 'granted' : 'denied',
+                    'ad_storage': marketingGranted ? 'granted' : 'denied',
+                    'ad_user_data': marketingGranted ? 'granted' : 'denied',
+                    'ad_personalization': marketingGranted ? 'granted' : 'denied'
                   });
 
-                  // Nasłuchiwanie na zdarzenie z banera cookie po kliknięciu 'Akceptuj'
+                  // Nasłuchiwanie na zdarzenie z banera cookie — bez wymuszania zgody
                   window.addEventListener('consent-mode-update', function(e) {
                     var detail = e.detail || {};
                     gtag('consent', 'update', {
-                      'analytics_storage': detail.analytics_storage || 'granted',
-                      'ad_storage': detail.ad_storage || 'granted',
-                      'ad_user_data': 'granted',
-                      'ad_personalization': 'granted'
+                      'analytics_storage': detail.analytics_storage === 'granted' ? 'granted' : 'denied',
+                      'ad_storage': detail.ad_storage === 'granted' ? 'granted' : 'denied',
+                      'ad_user_data': detail.ad_user_data === 'granted' ? 'granted' : 'denied',
+                      'ad_personalization': detail.ad_personalization === 'granted' ? 'granted' : 'denied'
                     });
                   });
 
@@ -227,9 +235,6 @@ export default function RootLayout({
                 `,
               }}
             />
-
-            {/* Skrypt biblioteki Google Analytics 4 */}
-
           </>
         )}
       </body>

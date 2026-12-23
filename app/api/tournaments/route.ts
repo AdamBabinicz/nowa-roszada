@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { neonQuery } from "@/lib/db/neon";
 import { requireAdmin } from "@/lib/auth/session";
@@ -22,6 +23,60 @@ export interface TournamentRow {
   is_featured: boolean;
   created_at?: string;
   updated_at?: string;
+}
+
+function parsePositiveInt(raw: unknown): number | null {
+  const num = Number(raw);
+  if (!Number.isInteger(num) || num <= 0) return null;
+  return num;
+}
+
+function isSafeSingleUrl(raw: string, allowMailto: boolean): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return true;
+  if (trimmed.startsWith("#") && allowMailto) return true;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") return true;
+    if (allowMailto && parsed.protocol === "mailto:") return true;
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+function sanitizeRegistrationUrls(raw: unknown): {
+  valid: boolean;
+  value: string | null;
+} {
+  if (raw === null || raw === undefined || raw === "") {
+    return { valid: true, value: null };
+  }
+  if (typeof raw !== "string") {
+    return { valid: false, value: null };
+  }
+  const parts = raw
+    .split("|")
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (parts.length === 0) {
+    return { valid: true, value: null };
+  }
+  for (const part of parts) {
+    if (!isSafeSingleUrl(part, true)) {
+      return { valid: false, value: null };
+    }
+  }
+  return { valid: true, value: parts.join(" | ") };
+}
+
+function isSafeImageUrl(raw: unknown): boolean {
+  if (raw === null || raw === undefined || raw === "") return true;
+  if (typeof raw !== "string") return false;
+  const trimmed = raw.trim();
+  if (/^data:image\/(avif|webp|png|jpeg);base64,/i.test(trimmed)) return true;
+  return isSafeSingleUrl(trimmed, false);
 }
 
 // GET: Pobiera wszystkie turnieje z bazy Neon
@@ -84,14 +139,35 @@ export async function POST(request: Request) {
       );
     }
 
+    const regUrlCheck = sanitizeRegistrationUrls(body.registration_url);
+    if (!regUrlCheck.valid) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Nieprawidłowy adres URL rejestracji.",
+        },
+        { status: 400 },
+      );
+    }
+
+    if (!isSafeImageUrl(body.image)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Nieprawidłowy adres URL grafiki turnieju.",
+        },
+        { status: 400 },
+      );
+    }
+
     const slug =
-      body.slug ||
-      body.title
+      (typeof body.slug === "string" && body.slug.trim()) ||
+      String(body.title)
         .toLowerCase()
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .replace(/[^a-z0-9]+/g, "-")
-        .replace(/(^-|-$)+/g, "") + `-${Date.now().toString().slice(-4)}`;
+        .replace(/(^-|-$)+/g, "") + `-${randomBytes(3).toString("hex")}`;
 
     const inserted = await neonQuery<TournamentRow>(
       `
@@ -118,7 +194,7 @@ export async function POST(request: Request) {
         body.pace || null,
         body.rounds || null,
         body.entry_fee || null,
-        body.registration_url || null,
+        regUrlCheck.value,
         body.regulations_markdown || null,
         body.image || null,
         Boolean(body.is_featured),
@@ -146,10 +222,42 @@ export async function PUT(request: Request) {
 
   try {
     const body = await request.json();
+    const parsedId = parsePositiveInt(body.id);
 
-    if (!body.id) {
+    if (!parsedId) {
       return NextResponse.json(
-        { success: false, error: "Brak ID turnieju do aktualizacji." },
+        { success: false, error: "Nieprawidłowe lub brakujące ID turnieju." },
+        { status: 400 },
+      );
+    }
+
+    if (!body.title || !body.day || !body.month || !body.location) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Tytuł, data (dzień, miesiąc) oraz lokalizacja są wymagane.",
+        },
+        { status: 400 },
+      );
+    }
+
+    const regUrlCheck = sanitizeRegistrationUrls(body.registration_url);
+    if (!regUrlCheck.valid) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Nieprawidłowy adres URL rejestracji.",
+        },
+        { status: 400 },
+      );
+    }
+
+    if (!isSafeImageUrl(body.image)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Nieprawidłowy adres URL grafiki turnieju.",
+        },
         { status: 400 },
       );
     }
@@ -188,11 +296,11 @@ export async function PUT(request: Request) {
         body.pace || null,
         body.rounds || null,
         body.entry_fee || null,
-        body.registration_url || null,
+        regUrlCheck.value,
         body.regulations_markdown || null,
         body.image || null,
         Boolean(body.is_featured),
-        body.id,
+        parsedId,
       ],
     );
 
@@ -224,16 +332,15 @@ export async function DELETE(request: Request) {
 
   try {
     const { searchParams } = new URL(request.url);
-    const id = searchParams.get("id");
-
-    if (!id) {
+    const parsedId = parsePositiveInt(searchParams.get("id"));
+    if (!parsedId) {
       return NextResponse.json(
-        { success: false, error: "Wymagane ID turnieju." },
+        { success: false, error: "Wymagane poprawne ID turnieju." },
         { status: 400 },
       );
     }
 
-    await neonQuery("DELETE FROM roszada_tournaments WHERE id = $1", [id]);
+    await neonQuery("DELETE FROM roszada_tournaments WHERE id = $1", [parsedId]);
 
     return NextResponse.json({
       success: true,
