@@ -1,8 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   ArrowUpRight,
+  Award,
   BookMarked,
   Camera,
   ChevronDown,
@@ -11,15 +13,107 @@ import {
   Send,
   Sparkles,
   Trophy,
+  X,
+  ZoomIn,
 } from "lucide-react";
-import type { Messages } from "@/lib/translations";
+import type { Language, Messages } from "@/lib/translations";
 
 interface AnniversarySectionProps {
+  currentLanguage?: Language;
   messages: Messages;
 }
 
-export function AnniversarySection({ messages: t }: AnniversarySectionProps) {
+const PRESIDENT_HONOR_IMAGE = "/upload/dyplom-prezydenta-2026.avif";
+
+const PRESIDENT_HONOR_COPY: Record<
+  Language,
+  {
+    eyebrow: string;
+    title: string;
+    recipient: string;
+    quote: string;
+    signer: string;
+    datePlace: string;
+    imageAlt: string;
+    zoomCta: string;
+    closeAria: string;
+  }
+> = {
+  PL: {
+    eyebrow: "Wyróżnienie jubileuszowe · 20-lecie",
+    title: "Wyrazy Uznania Prezydenta Miasta Radomia",
+    recipient: "Uczniowski Klub Sportowy Roszada",
+    quote:
+      "w uznaniu za zaangażowanie w popularyzację szachów, rozwijanie pasji i talentów młodego pokolenia",
+    signer: "Radosław Witkowski · Prezydent Miasta Radomia",
+    datePlace: "Radom, grudzień 2026 r.",
+    imageAlt:
+      "Dyplom: Wyrazy Uznania Prezydenta Miasta Radomia dla UKS Roszada z okazji 20-lecia",
+    zoomCta: "Powiększ dyplom",
+    closeAria: "Zamknij podgląd dyplomu",
+  },
+  EN: {
+    eyebrow: "Jubilee Distinction · 20th Anniversary",
+    title: "Letter of Recognition from the Mayor of Radom",
+    recipient: "Uczniowski Klub Sportowy Roszada",
+    quote:
+      "in recognition of dedication to promoting chess and nurturing the passion and talent of the younger generation",
+    signer: "Radosław Witkowski · Mayor of Radom",
+    datePlace: "Radom, December 2026",
+    imageAlt:
+      "Certificate of Recognition from the Mayor of Radom awarded to UKS Roszada on its 20th anniversary",
+    zoomCta: "Enlarge certificate",
+    closeAria: "Close certificate preview",
+  },
+  DE: {
+    eyebrow: "Jubiläumsauszeichnung · 20 Jahre",
+    title: "Anerkennungsurkunde des Stadtpräsidenten von Radom",
+    recipient: "Uczniowski Klub Sportowy Roszada",
+    quote:
+      "in Anerkennung des Engagements für die Förderung des Schachspiels sowie der Leidenschaft und Talente der jungen Generation",
+    signer: "Radosław Witkowski · Stadtpräsident von Radom",
+    datePlace: "Radom, Dezember 2026",
+    imageAlt:
+      "Anerkennungsurkunde des Stadtpräsidenten von Radom für UKS Roszada zum 20-jährigen Jubiläum",
+    zoomCta: "Urkunde vergrößern",
+    closeAria: "Urkundenansicht schließen",
+  },
+  HU: {
+    eyebrow: "Jubileumi elismerés · 20. évforduló",
+    title: "Radom város polgármesterének elismerő oklevele",
+    recipient: "Uczniowski Klub Sportowy Roszada",
+    quote:
+      "a sakk népszerűsítése, valamint a fiatal nemzedék szenvedélyének és tehetségének fejlesztése iránti elkötelezettség elismeréseként",
+    signer: "Radosław Witkowski · Radom polgármestere",
+    datePlace: "Radom, 2026. december",
+    imageAlt:
+      "Radom polgármesterének elismerő oklevele az UKS Roszada számára a 20. évforduló alkalmából",
+    zoomCta: "Oklevél nagyítása",
+    closeAria: "Oklevél előnézetének bezárása",
+  },
+};
+
+export function AnniversarySection({
+  currentLanguage = "PL",
+  messages: t,
+}: AnniversarySectionProps) {
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
+  const [isDiplomaOpen, setIsDiplomaOpen] = useState<boolean>(false);
+  const honor = PRESIDENT_HONOR_COPY[currentLanguage] || PRESIDENT_HONOR_COPY.PL;
+
+  useEffect(() => {
+    if (!isDiplomaOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsDiplomaOpen(false);
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isDiplomaOpen]);
 
   // 1. Parsowanie listy członków klubu ze słownika
   const membersList = useMemo(() => {
@@ -171,6 +265,66 @@ export function AnniversarySection({ messages: t }: AnniversarySectionProps) {
                 </div>
               );
             })}
+          </div>
+        </div>
+
+        {/* Wyrazy Uznania Prezydenta Miasta Radomia (grudzień 2026) */}
+        <div className="mt-10 sm:mt-12 lg:mt-14">
+          <div className="overflow-hidden rounded-3xl border border-amber-500/40 bg-gradient-to-br from-amber-500/10 via-card to-card p-5 shadow-md sm:p-7 lg:p-8 dark:border-amber-400/30">
+            <div className="grid items-center gap-6 md:grid-cols-12 md:gap-8">
+              <div className="mx-auto w-full max-w-[260px] md:col-span-4 md:max-w-[280px]">
+                <button
+                  type="button"
+                  onClick={() => setIsDiplomaOpen(true)}
+                  aria-label={honor.zoomCta}
+                  className="group relative block w-full cursor-pointer overflow-hidden rounded-2xl border border-amber-500/40 bg-white shadow-lg transition-transform duration-200 hover:scale-[1.015] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+                >
+                  <img
+                    src={PRESIDENT_HONOR_IMAGE}
+                    alt={honor.imageAlt}
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-[3/4] w-full object-contain"
+                  />
+                </button>
+              </div>
+
+              <div className="md:col-span-8">
+                <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-xs font-bold tracking-wide text-amber-900 dark:border-amber-400/30 dark:text-amber-300">
+                  <Award className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{honor.eyebrow}</span>
+                </div>
+
+                <h3 className="mt-3 text-2xl font-black tracking-tight text-foreground sm:text-3xl">
+                  {honor.title}
+                </h3>
+
+                <p className="mt-1.5 text-sm font-bold text-emerald-800 dark:text-emerald-400">
+                  {honor.recipient}
+                </p>
+
+                <blockquote className="mt-3 border-l-2 border-amber-500/60 pl-4 text-sm italic leading-relaxed text-foreground/90 sm:text-base">
+                  „{honor.quote}”
+                </blockquote>
+
+                <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-muted-foreground sm:text-sm">
+                  <span className="text-foreground">{honor.signer}</span>
+                  <span>·</span>
+                  <span>{honor.datePlace}</span>
+                </div>
+
+                <div className="mt-5">
+                  <button
+                    type="button"
+                    onClick={() => setIsDiplomaOpen(true)}
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-emerald-800"
+                  >
+                    <ZoomIn className="h-4 w-4" aria-hidden="true" />
+                    <span>{honor.zoomCta}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -330,6 +484,38 @@ export function AnniversarySection({ messages: t }: AnniversarySectionProps) {
           </div>
         </div>
       </div>
+
+      {isDiplomaOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={honor.title}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+            onClick={() => setIsDiplomaOpen(false)}
+          >
+            <div
+              className="relative max-h-[92vh] max-w-3xl overflow-hidden rounded-2xl border border-amber-500/40 bg-white shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                onClick={() => setIsDiplomaOpen(false)}
+                aria-label={honor.closeAria}
+                className="absolute top-3 right-3 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-zinc-900/80 text-white shadow-md transition-colors hover:bg-zinc-950"
+              >
+                <X className="h-4.5 w-4.5" aria-hidden="true" />
+              </button>
+              <img
+                src={PRESIDENT_HONOR_IMAGE}
+                alt={honor.imageAlt}
+                className="max-h-[90vh] w-auto object-contain"
+              />
+            </div>
+          </div>,
+          document.body,
+        )}
     </section>
   );
 }
