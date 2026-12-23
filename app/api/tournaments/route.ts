@@ -7,20 +7,35 @@ export interface TournamentRow {
   id: number;
   slug: string;
   title: string;
+  title_en?: string | null;
+  title_de?: string | null;
+  title_hu?: string | null;
   category: string;
   tag: string;
+  tag_en?: string | null;
+  tag_de?: string | null;
+  tag_hu?: string | null;
   day: string;
   month: string;
   year: string;
   location: string;
+  location_en?: string | null;
+  location_de?: string | null;
+  location_hu?: string | null;
   judge?: string | null;
   pace?: string | null;
   rounds?: string | null;
   entry_fee?: string | null;
   registration_url?: string | null;
   regulations_markdown?: string | null;
+  regulations_markdown_en?: string | null;
+  regulations_markdown_de?: string | null;
+  regulations_markdown_hu?: string | null;
   image?: string | null;
   is_featured: boolean;
+  event_date?: string | null;
+  end_date?: string | null;
+  is_archived: boolean;
   created_at?: string;
   updated_at?: string;
 }
@@ -29,6 +44,16 @@ function parsePositiveInt(raw: unknown): number | null {
   const num = Number(raw);
   if (!Number.isInteger(num) || num <= 0) return null;
   return num;
+}
+
+function isIsoDate(raw: unknown): raw is string {
+  return typeof raw === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw);
+}
+
+function normalizeOptionalText(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  return trimmed.length > 0 ? trimmed : null;
 }
 
 function isSafeSingleUrl(raw: string, allowMailto: boolean): boolean {
@@ -79,32 +104,75 @@ function isSafeImageUrl(raw: unknown): boolean {
   return isSafeSingleUrl(trimmed, false);
 }
 
-// GET: Pobiera wszystkie turnieje z bazy Neon
+function resolveDatePair(
+  rawStart: unknown,
+  rawEnd: unknown,
+): { valid: boolean; eventDate: string | null; endDate: string | null } {
+  const startEmpty = rawStart === null || rawStart === undefined || rawStart === "";
+  const endEmpty = rawEnd === null || rawEnd === undefined || rawEnd === "";
+
+  if (!startEmpty && !isIsoDate(rawStart)) {
+    return { valid: false, eventDate: null, endDate: null };
+  }
+  if (!endEmpty && !isIsoDate(rawEnd)) {
+    return { valid: false, eventDate: null, endDate: null };
+  }
+
+  const eventDate = startEmpty ? null : (rawStart as string);
+  const endDate = endEmpty ? eventDate : (rawEnd as string);
+
+  if (eventDate && endDate && endDate < eventDate) {
+    return { valid: true, eventDate, endDate: eventDate };
+  }
+
+  return { valid: true, eventDate, endDate };
+}
+
+const RETURNING_COLUMNS = `
+  id,
+  slug,
+  title,
+  title_en,
+  title_de,
+  title_hu,
+  category,
+  tag,
+  tag_en,
+  tag_de,
+  tag_hu,
+  day,
+  month,
+  year,
+  location,
+  location_en,
+  location_de,
+  location_hu,
+  judge,
+  pace,
+  rounds,
+  entry_fee,
+  registration_url,
+  regulations_markdown,
+  regulations_markdown_en,
+  regulations_markdown_de,
+  regulations_markdown_hu,
+  image,
+  is_featured,
+  TO_CHAR(event_date, 'YYYY-MM-DD') as event_date,
+  TO_CHAR(end_date, 'YYYY-MM-DD') as end_date,
+  COALESCE(is_archived, false) as is_archived,
+  created_at,
+  updated_at
+`;
+
+// GET: Pobiera wszystkie turnieje z bazy Neon (chronologicznie)
 export async function GET() {
   try {
     const rows = await neonQuery<TournamentRow>(`
       SELECT
-        id,
-        slug,
-        title,
-        category,
-        tag,
-        day,
-        month,
-        year,
-        location,
-        judge,
-        pace,
-        rounds,
-        entry_fee,
-        registration_url,
-        regulations_markdown,
-        image,
-        is_featured,
-        created_at,
-        updated_at
+        ${RETURNING_COLUMNS}
       FROM roszada_tournaments
-      ORDER BY id ASC
+      ORDER BY COALESCE(event_date, DATE '1900-01-01') DESC, id DESC
     `);
 
     return NextResponse.json({
@@ -160,6 +228,22 @@ export async function POST(request: Request) {
       );
     }
 
+    const dateCheck = resolveDatePair(body.event_date, body.end_date);
+    if (!dateCheck.valid) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Nieprawidłowy format daty (oczekiwano RRRR-MM-DD).",
+        },
+        { status: 400 },
+      );
+    }
+
+    const currentYear = String(new Date().getFullYear());
+    const yearValue =
+      (typeof body.year === "string" && body.year.trim()) ||
+      (dateCheck.eventDate ? dateCheck.eventDate.slice(0, 4) : currentYear);
+
     const slug =
       (typeof body.slug === "string" && body.slug.trim()) ||
       String(body.title)
@@ -174,12 +258,20 @@ export async function POST(request: Request) {
       INSERT INTO roszada_tournaments (
         slug, title, category, tag, day, month, year, location, judge,
         pace, rounds, entry_fee, registration_url, regulations_markdown,
-        image, is_featured
+        image, is_featured, event_date, end_date, is_archived,
+        title_en, title_de, title_hu,
+        location_en, location_de, location_hu,
+        tag_en, tag_de, tag_hu,
+        regulations_markdown_en, regulations_markdown_de, regulations_markdown_hu
       ) VALUES (
         $1, $2, $3, $4, $5, $6, $7, $8, $9,
-        $10, $11, $12, $13, $14, $15, $16
+        $10, $11, $12, $13, $14, $15, $16, $17::date, $18::date, $19,
+        $20, $21, $22,
+        $23, $24, $25,
+        $26, $27, $28,
+        $29, $30, $31
       )
-      RETURNING *
+      RETURNING ${RETURNING_COLUMNS}
     `,
       [
         slug,
@@ -188,7 +280,7 @@ export async function POST(request: Request) {
         body.tag || "TURNIEJ",
         body.day,
         body.month,
-        body.year || "2026",
+        yearValue,
         body.location,
         body.judge || null,
         body.pace || null,
@@ -198,6 +290,21 @@ export async function POST(request: Request) {
         body.regulations_markdown || null,
         body.image || null,
         Boolean(body.is_featured),
+        dateCheck.eventDate,
+        dateCheck.endDate,
+        Boolean(body.is_archived),
+        normalizeOptionalText(body.title_en),
+        normalizeOptionalText(body.title_de),
+        normalizeOptionalText(body.title_hu),
+        normalizeOptionalText(body.location_en),
+        normalizeOptionalText(body.location_de),
+        normalizeOptionalText(body.location_hu),
+        normalizeOptionalText(body.tag_en),
+        normalizeOptionalText(body.tag_de),
+        normalizeOptionalText(body.tag_hu),
+        normalizeOptionalText(body.regulations_markdown_en),
+        normalizeOptionalText(body.regulations_markdown_de),
+        normalizeOptionalText(body.regulations_markdown_hu),
       ],
     );
 
@@ -262,6 +369,22 @@ export async function PUT(request: Request) {
       );
     }
 
+    const dateCheck = resolveDatePair(body.event_date, body.end_date);
+    if (!dateCheck.valid) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Nieprawidłowy format daty (oczekiwano RRRR-MM-DD).",
+        },
+        { status: 400 },
+      );
+    }
+
+    const currentYear = String(new Date().getFullYear());
+    const yearValue =
+      (typeof body.year === "string" && body.year.trim()) ||
+      (dateCheck.eventDate ? dateCheck.eventDate.slice(0, 4) : currentYear);
+
     const updated = await neonQuery<TournamentRow>(
       `
       UPDATE roszada_tournaments SET
@@ -280,9 +403,24 @@ export async function PUT(request: Request) {
         regulations_markdown = $13,
         image = $14,
         is_featured = $15,
+        event_date = $16::date,
+        end_date = $17::date,
+        is_archived = $18,
+        title_en = $19,
+        title_de = $20,
+        title_hu = $21,
+        location_en = $22,
+        location_de = $23,
+        location_hu = $24,
+        tag_en = $25,
+        tag_de = $26,
+        tag_hu = $27,
+        regulations_markdown_en = $28,
+        regulations_markdown_de = $29,
+        regulations_markdown_hu = $30,
         updated_at = CURRENT_TIMESTAMP
-      WHERE id = $16
-      RETURNING *
+      WHERE id = $31
+      RETURNING ${RETURNING_COLUMNS}
     `,
       [
         body.title,
@@ -290,7 +428,7 @@ export async function PUT(request: Request) {
         body.tag || "TURNIEJ",
         body.day,
         body.month,
-        body.year || "2026",
+        yearValue,
         body.location,
         body.judge || null,
         body.pace || null,
@@ -300,6 +438,21 @@ export async function PUT(request: Request) {
         body.regulations_markdown || null,
         body.image || null,
         Boolean(body.is_featured),
+        dateCheck.eventDate,
+        dateCheck.endDate,
+        Boolean(body.is_archived),
+        normalizeOptionalText(body.title_en),
+        normalizeOptionalText(body.title_de),
+        normalizeOptionalText(body.title_hu),
+        normalizeOptionalText(body.location_en),
+        normalizeOptionalText(body.location_de),
+        normalizeOptionalText(body.location_hu),
+        normalizeOptionalText(body.tag_en),
+        normalizeOptionalText(body.tag_de),
+        normalizeOptionalText(body.tag_hu),
+        normalizeOptionalText(body.regulations_markdown_en),
+        normalizeOptionalText(body.regulations_markdown_de),
+        normalizeOptionalText(body.regulations_markdown_hu),
         parsedId,
       ],
     );

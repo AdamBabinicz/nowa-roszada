@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
+  Archive,
+  ArchiveRestore,
   ArrowLeft,
   Calendar,
   CheckCircle2,
@@ -30,7 +32,21 @@ import type { NewsRow } from "@/app/api/news/route";
 import type { TournamentRow } from "@/app/api/tournaments/route";
 
 type EditLang = "pl" | "en" | "de" | "hu";
+type NonPlLang = Exclude<EditLang, "pl">;
 type AdminTab = "news" | "tournaments";
+
+interface TournTranslationFields {
+  title: string;
+  tag: string;
+  location: string;
+  regulations_markdown: string;
+}
+
+const EMPTY_TOURN_TRANSLATIONS: Record<NonPlLang, TournTranslationFields> = {
+  en: { title: "", tag: "", location: "", regulations_markdown: "" },
+  de: { title: "", tag: "", location: "", regulations_markdown: "" },
+  hu: { title: "", tag: "", location: "", regulations_markdown: "" },
+};
 
 const EDIT_LANGS: Array<{ code: EditLang; label: string }> = [
   { code: "pl", label: "PL" },
@@ -380,7 +396,9 @@ export default function AdminPage() {
   const [tournTag, setTournTag] = useState("TURNIEJ");
   const [tournDay, setTournDay] = useState("");
   const [tournMonth, setTournMonth] = useState("LIS");
-  const [tournYear, setTournYear] = useState("2026");
+  const [tournYear, setTournYear] = useState(() =>
+    String(new Date().getFullYear()),
+  );
   const [tournLocation, setTournLocation] = useState("");
   const [tournJudge, setTournJudge] = useState("");
   const [tournPace, setTournPace] = useState("");
@@ -389,6 +407,56 @@ export default function AdminPage() {
   const [tournRegistrationUrl, setTournRegistrationUrl] = useState("");
   const [tournRegulationsMarkdown, setTournRegulationsMarkdown] = useState("");
   const [tournIsFeatured, setTournIsFeatured] = useState(false);
+  const [tournEventDate, setTournEventDate] = useState("");
+  const [tournEndDate, setTournEndDate] = useState("");
+  const [tournIsArchived, setTournIsArchived] = useState(false);
+  const [tournEditLang, setTournEditLang] = useState<EditLang>("pl");
+  const [tournTranslations, setTournTranslations] = useState<
+    Record<NonPlLang, TournTranslationFields>
+  >(EMPTY_TOURN_TRANSLATIONS);
+
+  const getActiveTournField = (field: keyof TournTranslationFields): string => {
+    if (tournEditLang === "pl") {
+      if (field === "title") return tournTitle;
+      if (field === "tag") return tournTag;
+      if (field === "location") return tournLocation;
+      return tournRegulationsMarkdown;
+    }
+    return tournTranslations[tournEditLang][field];
+  };
+
+  const setActiveTournField = (
+    field: keyof TournTranslationFields,
+    value: string,
+  ) => {
+    if (tournEditLang === "pl") {
+      if (field === "title") setTournTitle(value);
+      else if (field === "tag") setTournTag(value);
+      else if (field === "location") setTournLocation(value);
+      else setTournRegulationsMarkdown(value);
+      return;
+    }
+    setTournTranslations((prev) => ({
+      ...prev,
+      [tournEditLang]: {
+        ...prev[tournEditLang],
+        [field]: value,
+      },
+    }));
+  };
+
+  const hasTournLangContent = (code: EditLang): boolean => {
+    if (code === "pl") {
+      return Boolean(tournTitle.trim() || tournLocation.trim());
+    }
+    const tr = tournTranslations[code];
+    return Boolean(
+      tr.title.trim() ||
+        tr.tag.trim() ||
+        tr.location.trim() ||
+        tr.regulations_markdown.trim(),
+    );
+  };
 
   const fetchNews = async () => {
     try {
@@ -473,7 +541,7 @@ export default function AdminPage() {
     setTournTag(item.tag || "TURNIEJ");
     setTournDay(item.day || "");
     setTournMonth(item.month || "LIS");
-    setTournYear(item.year || "2026");
+    setTournYear(item.year || String(new Date().getFullYear()));
     setTournLocation(item.location || "");
     setTournJudge(item.judge || "");
     setTournPace(item.pace || "");
@@ -482,6 +550,32 @@ export default function AdminPage() {
     setTournRegistrationUrl(item.registration_url || "");
     setTournRegulationsMarkdown(item.regulations_markdown || "");
     setTournIsFeatured(Boolean(item.is_featured));
+    setTournEventDate(
+      item.event_date ? String(item.event_date).slice(0, 10) : "",
+    );
+    setTournEndDate(item.end_date ? String(item.end_date).slice(0, 10) : "");
+    setTournIsArchived(Boolean(item.is_archived));
+    setTournEditLang("pl");
+    setTournTranslations({
+      en: {
+        title: item.title_en || "",
+        tag: item.tag_en || "",
+        location: item.location_en || "",
+        regulations_markdown: item.regulations_markdown_en || "",
+      },
+      de: {
+        title: item.title_de || "",
+        tag: item.tag_de || "",
+        location: item.location_de || "",
+        regulations_markdown: item.regulations_markdown_de || "",
+      },
+      hu: {
+        title: item.title_hu || "",
+        tag: item.tag_hu || "",
+        location: item.location_hu || "",
+        regulations_markdown: item.regulations_markdown_hu || "",
+      },
+    });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -493,7 +587,7 @@ export default function AdminPage() {
     setTournTag("TURNIEJ");
     setTournDay("");
     setTournMonth("LIS");
-    setTournYear("2026");
+    setTournYear(String(new Date().getFullYear()));
     setTournLocation("");
     setTournJudge("");
     setTournPace("");
@@ -502,6 +596,11 @@ export default function AdminPage() {
     setTournRegistrationUrl("");
     setTournRegulationsMarkdown("");
     setTournIsFeatured(false);
+    setTournEventDate("");
+    setTournEndDate("");
+    setTournIsArchived(false);
+    setTournEditLang("pl");
+    setTournTranslations(EMPTY_TOURN_TRANSLATIONS);
   };
 
   const handleSubmitTournament = async (e: React.FormEvent) => {
@@ -537,6 +636,24 @@ export default function AdminPage() {
         registration_url: tournRegistrationUrl,
         regulations_markdown: tournRegulationsMarkdown,
         is_featured: tournIsFeatured,
+        event_date: tournEventDate.trim() || null,
+        end_date: tournEndDate.trim() || null,
+        is_archived: tournIsArchived,
+        title_en: tournTranslations.en.title.trim() || null,
+        title_de: tournTranslations.de.title.trim() || null,
+        title_hu: tournTranslations.hu.title.trim() || null,
+        tag_en: tournTranslations.en.tag.trim() || null,
+        tag_de: tournTranslations.de.tag.trim() || null,
+        tag_hu: tournTranslations.hu.tag.trim() || null,
+        location_en: tournTranslations.en.location.trim() || null,
+        location_de: tournTranslations.de.location.trim() || null,
+        location_hu: tournTranslations.hu.location.trim() || null,
+        regulations_markdown_en:
+          tournTranslations.en.regulations_markdown.trim() || null,
+        regulations_markdown_de:
+          tournTranslations.de.regulations_markdown.trim() || null,
+        regulations_markdown_hu:
+          tournTranslations.hu.regulations_markdown.trim() || null,
       };
 
       const method = editingTournamentId ? "PUT" : "POST";
@@ -561,6 +678,80 @@ export default function AdminPage() {
       );
       cancelEditingTournament();
       fetchTournaments();
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Error";
+      showNotice("error", msg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleToggleTournamentArchive = async (item: TournamentRow) => {
+    try {
+      setLoading(true);
+      const nextArchived = !Boolean(item.is_archived);
+      const res = await fetch("/api/tournaments", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: item.id,
+          slug: item.slug,
+          title: item.title,
+          category: item.category,
+          tag: item.tag,
+          day: item.day,
+          month: item.month,
+          year: item.year,
+          location: item.location,
+          judge: item.judge,
+          pace: item.pace,
+          rounds: item.rounds,
+          entry_fee: item.entry_fee,
+          registration_url: item.registration_url,
+          regulations_markdown: item.regulations_markdown,
+          image: item.image,
+          is_featured: Boolean(item.is_featured),
+          event_date: item.event_date
+            ? String(item.event_date).slice(0, 10)
+            : null,
+          end_date: item.end_date ? String(item.end_date).slice(0, 10) : null,
+          is_archived: nextArchived,
+          title_en: item.title_en ?? null,
+          title_de: item.title_de ?? null,
+          title_hu: item.title_hu ?? null,
+          tag_en: item.tag_en ?? null,
+          tag_de: item.tag_de ?? null,
+          tag_hu: item.tag_hu ?? null,
+          location_en: item.location_en ?? null,
+          location_de: item.location_de ?? null,
+          location_hu: item.location_hu ?? null,
+          regulations_markdown_en: item.regulations_markdown_en ?? null,
+          regulations_markdown_de: item.regulations_markdown_de ?? null,
+          regulations_markdown_hu: item.regulations_markdown_hu ?? null,
+        }),
+      });
+      const json = await res.json();
+      if (res.status === 401) {
+        setLoggedIn(false);
+        throw new Error(json.error || "Sesja wygasła. Zaloguj się ponownie.");
+      }
+      if (!res.ok || !json.success) {
+        throw new Error(json.error || "Błąd aktualizacji statusu archiwum.");
+      }
+      setTournamentsList((prev) =>
+        prev.map((row) =>
+          row.id === item.id ? { ...row, is_archived: nextArchived } : row,
+        ),
+      );
+      if (editingTournamentId === item.id) {
+        setTournIsArchived(nextArchived);
+      }
+      showNotice(
+        "success",
+        nextArchived
+          ? "Turniej przeniesiono do archiwum."
+          : "Turniej przywrócono z archiwum.",
+      );
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Error";
       showNotice("error", msg);
@@ -1411,15 +1602,55 @@ export default function AdminPage() {
                 onSubmit={handleSubmitTournament}
                 className="mt-6 space-y-4"
               >
+                <div className="rounded-2xl border border-border/60 bg-muted/20 p-3">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {EDIT_LANGS.map((langOpt) => {
+                      const active = tournEditLang === langOpt.code;
+                      const filled = hasTournLangContent(langOpt.code);
+                      return (
+                        <button
+                          key={langOpt.code}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => setTournEditLang(langOpt.code)}
+                          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-bold transition-colors ${
+                            active
+                              ? "bg-emerald-700 text-white shadow-xs"
+                              : "border border-border/70 bg-background text-muted-foreground hover:bg-accent hover:text-foreground"
+                          }`}
+                        >
+                          <span>{langOpt.label}</span>
+                          {filled && (
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ${
+                                active ? "bg-amber-300" : "bg-emerald-600"
+                              }`}
+                              aria-hidden="true"
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {tournEditLang !== "pl" && (
+                    <p className="mt-2 text-[11px] text-muted-foreground">
+                      Tłumaczenie opcjonalne ({tournEditLang.toUpperCase()}) — puste pola (tytuł, etykieta, miejsce, regulamin) pokażą wersję polską.
+                    </p>
+                  )}
+                </div>
+
                 <div>
                   <label className="block text-xs font-bold text-foreground">
-                    Tytuł turnieju *
+                    Tytuł turnieju ({tournEditLang.toUpperCase()}){tournEditLang === "pl" ? " *" : ""}
                   </label>
                   <input
-                    required
-                    value={tournTitle}
-                    onChange={(e) => setTournTitle(e.target.value)}
-                    placeholder="np. Jubileuszowy Turniej Szachowy na XX-lecie UKS Roszada"
+                    value={getActiveTournField("title")}
+                    onChange={(e) => setActiveTournField("title", e.target.value)}
+                    placeholder={
+                      tournEditLang === "pl"
+                        ? "np. Jubileuszowy Turniej Szachowy na XX-lecie UKS Roszada"
+                        : tournTitle || "Opcjonalne tłumaczenie tytułu..."
+                    }
                     className="mt-1.5 w-full rounded-xl border border-border/80 bg-background px-3.5 py-2.5 text-xs text-foreground focus:border-emerald-600 focus:outline-hidden font-bold"
                   />
                 </div>
@@ -1442,12 +1673,16 @@ export default function AdminPage() {
 
                   <div>
                     <label className="block text-xs font-bold text-foreground">
-                      Etykieta (Tag)
+                      Etykieta ({tournEditLang.toUpperCase()})
                     </label>
                     <input
-                      value={tournTag}
-                      onChange={(e) => setTournTag(e.target.value)}
-                      placeholder="np. XX LAT KLUBU"
+                      value={getActiveTournField("tag")}
+                      onChange={(e) => setActiveTournField("tag", e.target.value)}
+                      placeholder={
+                        tournEditLang === "pl"
+                          ? "np. XX LAT KLUBU"
+                          : tournTag || "Opcjonalne tłumaczenie..."
+                      }
                       className="mt-1.5 w-full rounded-xl border border-border/80 bg-background px-3 py-2 text-xs text-foreground focus:border-emerald-600 focus:outline-hidden"
                     />
                   </div>
@@ -1499,13 +1734,16 @@ export default function AdminPage() {
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
                     <label className="block text-xs font-bold text-foreground">
-                      Miejsce rozgrywek *
+                      Miejsce rozgrywek ({tournEditLang.toUpperCase()}){tournEditLang === "pl" ? " *" : ""}
                     </label>
                     <input
-                      required
-                      value={tournLocation}
-                      onChange={(e) => setTournLocation(e.target.value)}
-                      placeholder="np. Hotel Hoppen House · ul. Rynek 8, Radom"
+                      value={getActiveTournField("location")}
+                      onChange={(e) => setActiveTournField("location", e.target.value)}
+                      placeholder={
+                        tournEditLang === "pl"
+                          ? "np. Hotel Hoppen House · ul. Rynek 8, Radom"
+                          : tournLocation || "Opcjonalne tłumaczenie miejsca..."
+                      }
                       className="mt-1.5 w-full rounded-xl border border-border/80 bg-background px-3.5 py-2.5 text-xs text-foreground focus:border-emerald-600 focus:outline-hidden"
                     />
                   </div>
@@ -1567,10 +1805,10 @@ export default function AdminPage() {
                   </div>
                   <div>
                     <label className="block text-[11px] font-bold text-foreground">
-                      Link do zapisów (ChessArbiter / ChessManager)
+                      Link do zapisów (ChessArbiter / ChessManager; dwa linki oddziel znakiem |)
                     </label>
                     <input
-                      type="url"
+                      type="text"
                       value={tournRegistrationUrl}
                       onChange={(e) => setTournRegistrationUrl(e.target.value)}
                       placeholder="http://chessarbiter.com/turnieje/..."
@@ -1583,7 +1821,9 @@ export default function AdminPage() {
                   <div className="flex items-center justify-between">
                     <label className="flex items-center gap-1 text-xs font-bold text-foreground">
                       <FileText className="h-3.5 w-3.5 text-emerald-700" />
-                      <span>Pełna treść regulaminu (wklej z .odt / Worda)</span>
+                      <span>
+                        Pełna treść regulaminu ({tournEditLang.toUpperCase()})
+                      </span>
                     </label>
                     <span className="text-[10px] text-muted-foreground">
                       Obsługuje nagłówki ## i listy -
@@ -1591,16 +1831,45 @@ export default function AdminPage() {
                   </div>
                   <textarea
                     rows={12}
-                    value={tournRegulationsMarkdown}
+                    value={getActiveTournField("regulations_markdown")}
                     onChange={(e) =>
-                      setTournRegulationsMarkdown(e.target.value)
+                      setActiveTournField("regulations_markdown", e.target.value)
                     }
-                    placeholder="Wklej tutaj cały regulamin od prezesa (Cele, Organizatorzy, Wpisowe, Nagrody finansowe, RODO)..."
+                    placeholder={
+                      tournEditLang === "pl"
+                        ? "Wklej tutaj cały regulamin od prezesa (Cele, Organizatorzy, Wpisowe, Nagrody finansowe, RODO)..."
+                        : `Opcjonalne tłumaczenie regulaminu (${tournEditLang.toUpperCase()})...`
+                    }
                     className="mt-1.5 w-full rounded-xl border border-border/80 bg-background p-3.5 text-xs leading-relaxed font-mono text-foreground focus:border-emerald-600 focus:outline-hidden"
                   />
                 </div>
 
-                <div className="flex items-center gap-4">
+                <div className="grid grid-cols-1 gap-3 rounded-2xl border border-border/60 bg-muted/20 p-4 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-[11px] font-bold text-foreground">
+                      Data rozpoczęcia (auto-archiwum)
+                    </label>
+                    <input
+                      type="date"
+                      value={tournEventDate}
+                      onChange={(e) => setTournEventDate(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-border/80 bg-background px-3 py-1.5 text-xs text-foreground focus:border-emerald-600 focus:outline-hidden"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-foreground">
+                      Data zakończenia (opcjonalna)
+                    </label>
+                    <input
+                      type="date"
+                      value={tournEndDate}
+                      onChange={(e) => setTournEndDate(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-border/80 bg-background px-3 py-1.5 text-xs text-foreground focus:border-emerald-600 focus:outline-hidden"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-5">
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"
@@ -1610,6 +1879,17 @@ export default function AdminPage() {
                     />
                     <span className="text-xs font-semibold text-foreground">
                       Wyróżnij turniej (złota ramka)
+                    </span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={tournIsArchived}
+                      onChange={(e) => setTournIsArchived(e.target.checked)}
+                      className="rounded border-border text-emerald-700 focus:ring-emerald-600"
+                    />
+                    <span className="text-xs font-semibold text-foreground">
+                      W archiwum (zakończony)
                     </span>
                   </label>
                 </div>
@@ -1671,10 +1951,32 @@ export default function AdminPage() {
                     }`}
                   >
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="rounded-md bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
                           {item.day} {item.month} {item.year}
                         </span>
+                        {item.is_archived && (
+                          <span className="rounded-md border border-border/70 bg-muted px-2 py-0.5 text-[10px] font-bold text-foreground/80">
+                            Archiwum
+                          </span>
+                        )}
+                        {(["en", "de", "hu"] as const).map((lng) => {
+                          const hasTr = Boolean(
+                            item[`title_${lng}`] ||
+                              item[`location_${lng}`] ||
+                              item[`tag_${lng}`] ||
+                              item[`regulations_markdown_${lng}`],
+                          );
+                          if (!hasTr) return null;
+                          return (
+                            <span
+                              key={lng}
+                              className="rounded-md border border-emerald-600/30 bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-bold text-emerald-800 uppercase dark:text-emerald-300"
+                            >
+                              {lng}
+                            </span>
+                          );
+                        })}
                         <span className="text-[11px] font-semibold text-muted-foreground">
                           {item.tag}
                         </span>
@@ -1703,7 +2005,25 @@ export default function AdminPage() {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-end gap-2 border-t border-border/40 pt-2">
+                    <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border/40 pt-2">
+                      <button
+                        type="button"
+                        disabled={loading}
+                        onClick={() => handleToggleTournamentArchive(item)}
+                        className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-500/10 disabled:opacity-50 dark:text-emerald-400 cursor-pointer"
+                      >
+                        {item.is_archived ? (
+                          <>
+                            <ArchiveRestore className="h-3 w-3" />
+                            <span>Przywróć</span>
+                          </>
+                        ) : (
+                          <>
+                            <Archive className="h-3 w-3" />
+                            <span>Archiwizuj</span>
+                          </>
+                        )}
+                      </button>
                       <button
                         type="button"
                         onClick={() => startEditingTournament(item)}
