@@ -13,6 +13,7 @@ import {
   loadClientTranslations,
 } from "@/lib/translations-client";
 import { Header } from "@/components/layout/header";
+import { HolidayBanner } from "@/components/ui/holiday-banner";
 import { HeroSection } from "@/components/sections/hero-section";
 import { NewsSection } from "@/components/sections/news-section";
 import { SchoolsSection } from "@/components/sections/schools-section";
@@ -159,6 +160,7 @@ export default function Page() {
   return (
     <main className="min-h-screen bg-background text-foreground transition-colors selection:bg-emerald-700 selection:text-white">
       <Header currentLanguage={language} onLanguageChange={handleLanguageChange} messages={t} />
+      <HolidayBanner currentLanguage={language} />
       <HeroSection currentLanguage={language} messages={t} />
       <NewsSection currentLanguage={language} messages={t} />
       <SchoolsSection messages={t} />
