@@ -6,15 +6,17 @@ import type { Language, Messages } from "@/lib/translations";
 import { CLUB_CONTACT } from "@/lib/data/club";
 import { ClubLogo } from "@/components/ui/club-logo";
 import { VisitorCounter } from "@/components/ui/visitor-counter";
+import {
+  FOUNDING_YEAR,
+  formatDynamicAnniversaryText,
+  getClubAnniversary,
+} from "@/lib/anniversary";
 
 interface FooterProps {
   messages: Messages;
   currentLanguage?: Language;
   onOpenCookieSettings: () => void;
 }
-
-// Stała roku założenia klubu UKS Roszada Radom
-const FOUNDING_YEAR = 2006;
 
 // Przyjazne, w pełni zlokalizowane slugi URL dla każdego z 4 języków
 const TERMS_URLS: Record<Language, string> = {
@@ -31,75 +33,6 @@ const PRIVACY_URLS: Record<Language, string> = {
   HU: "/adatvedelem",
 };
 
-/**
- * Uniwersalna funkcja dynamicznie formatująca napisy rocznicowe:
- * 1. Zmienia rok 2026 na aktualny rok kalendarzowy (np. 2027, 2028...).
- * 2. Zmienia frazę "20 lat" / "20 LAT" na aktualną liczbę lat z poprawną gramatycznie
- *    odmianą w języku polskim (21 lat, 22 lata itd.) oraz w EN, DE i HU.
- */
-function formatDynamicAnniversaryText(
-  text: string,
-  currentYear: number,
-  years: number,
-  lang: Language,
-): string {
-  if (!text) return "";
-
-  // 1. Samoczynna aktualizacja roku końcowego (np. 2026 -> 2027)
-  let result = text.replace(/2026/g, String(currentYear));
-
-  // 2. Obsługa ewentualnego szablonu {years}
-  if (result.includes("{years}")) {
-    result = result.replace("{years}", String(years));
-  }
-
-  // 3. Wyznaczenie poprawnej gramatycznie jednostki czasu w zależności od języka
-  let yearsUnitLower = "lat";
-  let yearsUnitUpper = "LAT";
-
-  if (lang === "PL") {
-    const lastDigit = years % 10;
-    const lastTwoDigits = years % 100;
-
-    if (lastTwoDigits >= 11 && lastTwoDigits <= 14) {
-      yearsUnitLower = "lat";
-      yearsUnitUpper = "LAT";
-    } else if (lastDigit >= 2 && lastDigit <= 4) {
-      yearsUnitLower = "lata";
-      yearsUnitUpper = "LATA";
-    } else {
-      yearsUnitLower = "lat";
-      yearsUnitUpper = "LAT";
-    }
-  } else if (lang === "EN") {
-    const unit = years === 1 ? "year" : "years";
-    yearsUnitLower = unit;
-    yearsUnitUpper = unit.toUpperCase();
-  } else if (lang === "DE") {
-    yearsUnitLower = "Jahre";
-    yearsUnitUpper = "JAHRE";
-  } else if (lang === "HU") {
-    yearsUnitLower = "év";
-    yearsUnitUpper = "ÉV";
-  }
-
-  // 4. Zamiana fraz pisanych wielkimi lub małymi literami (np. "20 LAT" lub "20 lat")
-  result = result.replace(
-    /20\s*(LAT|LATA|YEARS|YEAR|JAHRE|ÉV)\b/g,
-    `${years} ${yearsUnitUpper}`,
-  );
-
-  result = result.replace(
-    /20\s*(lat|lata|years|year|jahre|év)\b/gi,
-    (match) => {
-      const isUpper = match.toUpperCase() === match;
-      return `${years} ${isUpper ? yearsUnitUpper : yearsUnitLower}`;
-    },
-  );
-
-  return result;
-}
-
 export function Footer({
   messages: t,
   currentLanguage,
@@ -107,9 +40,7 @@ export function Footer({
 }: FooterProps) {
   const activeLang: Language = currentLanguage || "PL";
 
-  // Obliczenie bieżącego roku i stażu klubu (od 2006 r.)
-  const currentYear = new Date().getFullYear();
-  const clubYears = Math.max(1, currentYear - FOUNDING_YEAR);
+  const { currentYear, years: clubYears } = getClubAnniversary();
 
   // Dynamiczny podtytuł (np. "RADOM · 21 LAT")
   const dynamicBrandSubtitle = formatDynamicAnniversaryText(
@@ -302,7 +233,7 @@ export function Footer({
         {/* Dolna linia: Prawa autorskie oraz Autonomiczny Licznik Odwiedzin */}
         <div className="mt-5 flex flex-col items-center justify-between gap-3 border-t border-border/40 pt-4.5 text-center text-xs text-muted-foreground sm:mt-6 sm:flex-row sm:pt-5 sm:text-left">
           <p>{copyrightText}</p>
-          <VisitorCounter label={t.footer.visitorCounter} />
+          <VisitorCounter label={t.footer.visitorCounter} currentLanguage={activeLang} />
         </div>
       </div>
     </footer>

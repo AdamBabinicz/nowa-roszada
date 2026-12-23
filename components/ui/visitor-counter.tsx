@@ -2,14 +2,24 @@
 
 import { useEffect, useState } from "react";
 import { Activity } from "lucide-react";
+import type { Language } from "@/lib/translations";
 
 interface VisitorCounterProps {
   label?: string;
+  currentLanguage?: Language;
   className?: string;
 }
 
+const LOCALE_MAP: Record<Language, string> = {
+  PL: "pl-PL",
+  EN: "en-GB",
+  DE: "de-DE",
+  HU: "hu-HU",
+};
+
 export function VisitorCounter({
   label = "Odwiedziny:",
+  currentLanguage = "PL",
   className = "",
 }: VisitorCounterProps) {
   const [count, setCount] = useState<number | null>(null);
@@ -20,9 +30,6 @@ export function VisitorCounter({
     async function recordOrFetchVisit() {
       try {
         const hasVisited = sessionStorage.getItem("roszada_visited_session");
-
-        // Jeśli to nowa wizyta w tej sesji przeglądarki -> inkrementujemy (POST)
-        // W przeciwnym razie tylko pobieramy aktualny stan (GET)
         const method = hasVisited ? "GET" : "POST";
         const response = await fetch("/api/counter", {
           method,
@@ -41,21 +48,36 @@ export function VisitorCounter({
       }
     }
 
-    const win = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    const win = window as Window & {
+      requestIdleCallback?: (
+        cb: () => void,
+        opts?: { timeout: number },
+      ) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
     let idleId: number | undefined;
     let timerId: number | undefined;
     const startTimer = window.setTimeout(() => {
       if (typeof win.requestIdleCallback === "function") {
-        idleId = win.requestIdleCallback(() => { void recordOrFetchVisit(); }, { timeout: 3000 });
+        idleId = win.requestIdleCallback(
+          () => {
+            void recordOrFetchVisit();
+          },
+          { timeout: 3000 },
+        );
       } else {
-        timerId = window.setTimeout(() => { void recordOrFetchVisit(); }, 1000);
+        timerId = window.setTimeout(() => {
+          void recordOrFetchVisit();
+        }, 1000);
       }
     }, 1800);
 
     return () => {
       window.clearTimeout(startTimer);
       if (timerId) window.clearTimeout(timerId);
-      if (idleId && typeof win.cancelIdleCallback === "function") win.cancelIdleCallback(idleId);
+      if (idleId && typeof win.cancelIdleCallback === "function") {
+        win.cancelIdleCallback(idleId);
+      }
       isMounted = false;
     };
   }, []);
@@ -72,8 +94,8 @@ export function VisitorCounter({
     );
   }
 
-  // Formatowanie liczby ze spacjami (np. 12 451)
-  const formattedCount = count.toLocaleString("pl-PL");
+  const locale = LOCALE_MAP[currentLanguage] || "pl-PL";
+  const formattedCount = count.toLocaleString(locale);
 
   return (
     <div

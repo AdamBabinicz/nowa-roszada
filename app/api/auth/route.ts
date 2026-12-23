@@ -6,6 +6,16 @@ import {
   createSessionToken,
   isAdminAuthenticated,
 } from "@/lib/auth/session";
+import {
+  checkRateLimit,
+  getClientIp,
+  resetRateLimit,
+} from "@/lib/security/rate-limit";
+
+const AUTH_RATE_NAMESPACE = "api_auth_login";
+const AUTH_MAX_ATTEMPTS = 8;
+const AUTH_WINDOW_MS = 15 * 60 * 1000;
+const MAX_PASSWORD_LENGTH = 256;
 
 function safeEqualText(a: string, b: string): boolean {
   const bufA = Buffer.from(a, "utf8");
@@ -34,12 +44,51 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const clientIp = getClientIp(request);
+  const limit = checkRateLimit(
+    AUTH_RATE_NAMESPACE,
+    clientIp,
+    AUTH_MAX_ATTEMPTS,
+    AUTH_WINDOW_MS,
+  );
+
+  if (!limit.allowed) {
+    return NextResponse.json(
+      {
+        success: false,
+        error: "Zbyt wiele prób logowania. Spróbuj ponownie za kilka minut.",
+      },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": String(limit.retryAfterSeconds),
+        },
+      },
+    );
+  }
+
   try {
-    const body = await request.json();
+    let body: Record<string, unknown>;
+    try {
+      body = (await request.json()) as Record<string, unknown>;
+    } catch {
+      return NextResponse.json(
+        { success: false, error: "Nieprawidłowy format żądania." },
+        { status: 400 },
+      );
+    }
+
     const inputEmail = String(body.email || "")
       .trim()
       .toLowerCase();
     const inputPassword = String(body.password || "");
+
+    if (inputPassword.length > MAX_PASSWORD_LENGTH) {
+      return NextResponse.json(
+        { success: false, error: "Nieprawidłowy adres e-mail lub hasło." },
+        { status: 401 },
+      );
+    }
 
     const expectedEmail = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
     const expectedHash = (process.env.ADMIN_PASSWORD_HASH || "").trim();
@@ -76,6 +125,8 @@ export async function POST(request: Request) {
         { status: 500 },
       );
     }
+
+    resetRateLimit(AUTH_RATE_NAMESPACE, clientIp);
 
     const response = NextResponse.json({ success: true });
     response.cookies.set(SESSION_COOKIE_NAME, token, {

@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { neonQuery } from "@/lib/db/neon";
-import { requireAdmin } from "@/lib/auth/session";
+import { isAdminAuthenticated, requireAdmin } from "@/lib/auth/session";
 
 export interface GalleryPhoto {
   url: string;
@@ -100,8 +100,14 @@ function isIsoDate(raw: unknown): raw is string {
 }
 
 // GET: Pobiera fotoreportaże posortowane chronologicznie (najnowsze na górze)
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const { searchParams } = new URL(request.url);
+    const wantsAll = searchParams.get("all") === "1";
+    const includeUnpublished = wantsAll && (await isAdminAuthenticated());
+
+    const whereClause = includeUnpublished ? "" : "WHERE is_published = true";
+
     const rows = await neonQuery<GalleryRow>(`
       SELECT
         id,
@@ -135,7 +141,7 @@ export async function GET() {
         created_at,
         updated_at
       FROM roszada_gallery
-      WHERE is_published = true
+      ${whereClause}
       ORDER BY event_date DESC, id DESC
     `);
 

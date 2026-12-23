@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -8,6 +8,7 @@ import {
   ArchiveRestore,
   ArrowLeft,
   Calendar,
+  Camera,
   CheckCircle2,
   Clock,
   Coins,
@@ -30,10 +31,11 @@ import {
 } from "@/lib/translations";
 import type { NewsRow } from "@/app/api/news/route";
 import type { TournamentRow } from "@/app/api/tournaments/route";
+import { GalleryAdminTab } from "@/components/admin/gallery-admin-tab";
 
 type EditLang = "pl" | "en" | "de" | "hu";
 type NonPlLang = Exclude<EditLang, "pl">;
-type AdminTab = "news" | "tournaments";
+type AdminTab = "news" | "tournaments" | "gallery";
 
 interface TournTranslationFields {
   title: string;
@@ -492,16 +494,16 @@ export default function AdminPage() {
     if (loggedIn) {
       if (activeTab === "news") {
         fetchNews();
-      } else {
+      } else if (activeTab === "tournaments") {
         fetchTournaments();
       }
     }
   }, [loggedIn, activeTab]);
 
-  const showNotice = (type: "success" | "error", text: string) => {
+  const showNotice = useCallback((type: "success" | "error", text: string) => {
     setNotification({ type, text });
     setTimeout(() => setNotification(null), 4000);
-  };
+  }, []);
 
   // Bezpieczne logowanie serwerowe z odczytem pól z formularza
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -1190,6 +1192,22 @@ export default function AdminPage() {
             <span>{t.tabTournaments}</span>
             <span className="rounded-full bg-emerald-500/10 text-emerald-700 px-2 py-0.5 text-[10px] font-bold">
               Neon DB ({tournamentsList.length})
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("gallery")}
+            className={`flex items-center gap-2 border-b-2 pb-3 text-xs font-bold transition-all cursor-pointer ${
+              activeTab === "gallery"
+                ? "border-emerald-700 text-emerald-700 dark:border-emerald-400 dark:text-emerald-400"
+                : "border-transparent text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Camera className="h-4 w-4" />
+            <span>Galeria</span>
+            <span className="rounded-full bg-emerald-500/10 text-emerald-700 px-2 py-0.5 text-[10px] font-bold">
+              Neon DB
             </span>
           </button>
         </div>
@@ -2046,6 +2064,14 @@ export default function AdminPage() {
               </div>
             </div>
           </div>
+        )}
+
+        {/* ZAKŁADKA 3: GALERIA */}
+        {activeTab === "gallery" && (
+          <GalleryAdminTab
+            onNotice={showNotice}
+            onSessionExpired={() => setLoggedIn(false)}
+          />
         )}
       </div>
     </main>

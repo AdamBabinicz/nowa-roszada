@@ -12,10 +12,22 @@ test.describe("Cookies, Spotlight Modal, Galeria i Obrazy", () => {
       .click();
     await expect(cookieDialog).toBeHidden();
 
-    const spotlight = page.getByRole("dialog").first();
-    await expect(spotlight).toBeVisible({ timeout: 3000 });
-    await page.keyboard.press("Escape");
-    await expect(spotlight).toBeHidden();
+    const consentSaved = await page.evaluate(() =>
+      Boolean(
+        localStorage.getItem("roszada_consent_preferences") ||
+          localStorage.getItem("roszada_consent") ||
+          document.cookie.includes("roszada_consent=")
+      )
+    );
+    expect(consentSaved).toBeTruthy();
+
+    // Popup jubileuszowy działa do 2026-12-31T23:59:59
+    if (Date.now() <= new Date("2026-12-31T23:59:59").getTime()) {
+      const spotlight = page.getByRole("dialog").first();
+      await expect(spotlight).toBeVisible({ timeout: 3000 });
+      await page.keyboard.press("Escape");
+      await expect(spotlight).toBeHidden();
+    }
   });
 
   test("galeria otwiera lightbox i obsługuje klawiaturę", async ({ page }) => {

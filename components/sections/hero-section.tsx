@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import type { Language, Messages } from "@/lib/translations";
 import { CLUB_CONTACT } from "@/lib/data/club";
+import { formatDynamicAnniversaryText, getClubAnniversary } from "@/lib/anniversary";
 
 interface HeroSectionProps {
   messages: Messages;
@@ -79,17 +80,55 @@ export function HeroSection({
   const findSectionLabel: string = t.hero?.actions?.findSection || "";
   const tournamentsLabel: string = t.hero?.actions?.tournaments || "";
 
-  // Statystyki z pliku językowego
-  const statsList = t.hero?.stats || [];
+  const { currentYear, years: clubYears } = getClubAnniversary();
+
+  // Statystyki z pliku językowego (dynamiczna aktualizacja stażu klubu w 2027+)
+  const statsList = (t.hero?.stats || []).map((stat) => {
+    const labelText = formatDynamicAnniversaryText(
+      stat.label || "",
+      currentYear,
+      clubYears,
+      activeLang,
+    );
+    const isYearsStat = /lat|lata|year|jahr|év|tradycji|history|geschichte|hagyomány/i.test(
+      stat.label || "",
+    );
+    const rawVal = String(stat.value || "").trim();
+    const valueText =
+      isYearsStat && (rawVal === "20" || rawVal === "20+")
+        ? rawVal.replace("20", String(clubYears))
+        : formatDynamicAnniversaryText(rawVal, currentYear, clubYears, activeLang);
+    return { ...stat, value: valueText, label: labelText };
+  });
 
   // Portret i opisy wizualne
   const visualAlt: string = t.hero?.visualAlt || authorName;
-  const stampNumber: string = t.hero?.stampNumber || "20";
-  const stampText: string = t.hero?.stampText || "";
+  const rawStampNumber = (t.hero?.stampNumber || "20").trim();
+  const stampNumber: string =
+    rawStampNumber === "20" || rawStampNumber === "20+"
+      ? rawStampNumber.replace("20", String(clubYears))
+      : formatDynamicAnniversaryText(rawStampNumber, currentYear, clubYears, activeLang);
+  const stampText: string = formatDynamicAnniversaryText(
+    t.hero?.stampText || "",
+    currentYear,
+    clubYears,
+    activeLang,
+  );
+  const heroEyebrow: string = formatDynamicAnniversaryText(
+    t.hero?.eyebrow || "",
+    currentYear,
+    clubYears,
+    activeLang,
+  );
   const prezidentCaption: string = t.hero?.prezidentCaption || "";
   const captionTitle: string = t.hero?.captionTitle || "";
   const captionIndex: string = t.hero?.captionIndex || "01 / 04";
-  const leadText: string = t.hero?.lead || "";
+  const leadText: string = formatDynamicAnniversaryText(
+    t.hero?.lead || "",
+    currentYear,
+    clubYears,
+    activeLang,
+  );
 
   return (
     <section
@@ -107,10 +146,10 @@ export function HeroSection({
         <div className="grid items-center gap-6 sm:gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Lewa kolumna: Teksty i Zlokalizowane Przyciski CTA */}
           <div className="flex flex-col lg:col-span-7">
-            {t.hero?.eyebrow && (
+            {heroEyebrow && (
               <div className="mb-3 inline-flex items-center gap-2 self-start rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-0.5 text-xs font-bold tracking-wide text-amber-800 dark:border-amber-400/30 dark:text-amber-300">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{t.hero.eyebrow}</span>
+                <span>{heroEyebrow}</span>
               </div>
             )}
 

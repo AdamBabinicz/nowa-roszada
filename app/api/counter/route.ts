@@ -1,8 +1,16 @@
 import { NextResponse } from "next/server";
 import { neonQuery } from "@/lib/db/neon";
+import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
 
 // Dotychczasowa liczba odwiedzin z dawnej strony klubu
 const INITIAL_COUNT = 12450;
+
+const COUNTER_FLOOD_NAMESPACE = "api_counter_flood";
+const COUNTER_FLOOD_LIMIT = 15;
+const COUNTER_WINDOW_MS = 60 * 1000;
+
+const COUNTER_DEDUP_NAMESPACE = "api_counter_dedup";
+const COUNTER_DEDUP_LIMIT = 1;
 
 // Pomocnicza flaga, aby nie sprawdzać CREATE TABLE przy każdym pojedynczym zapytaniu
 let isTableInitialized = false;
@@ -33,7 +41,6 @@ async function getStoredCounter(): Promise<number> {
       return Number(rows[0].count);
     }
 
-    // Jeśli wiersz jeszcze nie istnieje, tworzymy go z wartością początkową
     await neonQuery(
       `INSERT INTO site_counter (id, count)
        VALUES ('visits', $1)
@@ -52,7 +59,6 @@ async function incrementCounter(): Promise<number> {
   try {
     await ensureTable();
 
-    // Atomowe zwiększenie licznika o 1 lub inicjalizacja przy braku rekordu
     const rows = await neonQuery<{ count: string | number }>(
       `INSERT INTO site_counter (id, count)
        VALUES ('visits', $1)
@@ -91,7 +97,48 @@ export async function GET() {
 /**
  * POST: Odnotowanie nowej wizyty (zwiększenie o 1 w bazie Neon)
  */
-export async function POST() {
+export async function POST(request: Request) {
+  const clientIp = getClientIp(request);
+  const floodCheck = checkRateLimit(
+    COUNTER_FLOOD_NAMESPACE,
+    clientIp,
+    COUNTER_FLOOD_LIMIT,
+    COUNTER_WINDOW_MS,
+  );
+
+  if (!floodCheck.allowed) {
+    return NextResponse.json(
+      { error: "Zbyt wiele zapytań do licznika." },
+      {
+        status: 429,
+        headers: {
+          "Cache-Control": "no-store, max-age=0",
+          "Retry-After": String(floodCheck.retryAfterSeconds),
+        },
+      },
+    );
+  }
+
+  const dedupCheck = checkRateLimit(
+    COUNTER_DEDUP_NAMESPACE,
+    clientIp,
+    COUNTER_DEDUP_LIMIT,
+    COUNTER_WINDOW_MS,
+  );
+
+  if (!dedupCheck.allowed) {
+    const count = await getStoredCounter();
+    return NextResponse.json(
+      { count },
+      {
+        headers: {
+          "Cache-Control": "no-store, max-age=0",
+          "X-Counter-Dedup": "1",
+        },
+      },
+    );
+  }
+
   const count = await incrementCounter();
   return NextResponse.json(
     { count },

@@ -140,10 +140,11 @@ export function JubileeSpotlightModal({
     setMounted(true);
   }, []);
 
-  // Pobranie przypiętego wpisu z Neon w tle (żeby tytuł/zajawka/zdjęcie były zawsze aktualne)
+  // Pobranie przypiętego wpisu z Neon wyłącznie wtedy, gdy okno rzeczywiście ma się otworzyć
   useEffect(() => {
+    if (!isOpen || pinnedNews) return;
     let active = true;
-    fetch("/api/news", { cache: "no-store" })
+    fetch("/api/news")
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
         if (!active || !json?.success || !Array.isArray(json.data)) return;
@@ -162,7 +163,7 @@ export function JubileeSpotlightModal({
     return () => {
       active = false;
     };
-  }, []);
+  }, [isOpen, pinnedNews]);
 
   // Warunkowe otwarcie okna (po zamknięciu cookies, przed datą wygaśnięcia i z cooldownem 14 dni)
   useEffect(() => {

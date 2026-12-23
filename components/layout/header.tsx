@@ -27,6 +27,7 @@ import {
   type Messages,
 } from "@/lib/translations";
 import { getInitialPolishTranslations } from "@/lib/translations-client";
+import { formatDynamicAnniversaryText, getClubAnniversary } from "@/lib/anniversary";
 
 interface HeaderProps {
   currentLanguage?: Language;
@@ -254,7 +255,13 @@ export function Header({
 
   const announcementTarget = `#${sectionIds.schools}`;
   const brandName = t?.header?.brandTitle || "UKS ROSZADA";
-  const brandSub = t?.header?.brandSubtitle || "RADOM · 20 LAT";
+  const { currentYear, years: clubYears, rangeLabel } = getClubAnniversary();
+  const brandSub = formatDynamicAnniversaryText(
+    t?.header?.brandSubtitle || "RADOM · 20 LAT",
+    currentYear,
+    clubYears,
+    langKey,
+  );
   const signupLabel = t?.header?.signup || "Zapisz dziecko";
 
   return (
@@ -313,7 +320,7 @@ export function Header({
                     {brandName}
                   </span>
                   <span className="hidden rounded-md border border-amber-300/80 bg-amber-100 px-1.5 py-0.5 text-[9px] font-bold text-amber-900 xs:inline-flex sm:text-[10px] dark:border-amber-800/80 dark:bg-amber-950/80 dark:text-amber-300">
-                    2006–2026
+                    {rangeLabel}
                   </span>
                 </div>
                 <p className="truncate text-[10px] font-semibold tracking-wider text-emerald-800 uppercase sm:text-[11px] dark:text-emerald-400">
