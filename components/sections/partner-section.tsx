@@ -8,7 +8,6 @@ import {
   Smartphone,
   Sparkles,
   Volume2,
-  Radio,
 } from "lucide-react";
 import type { Messages } from "@/lib/translations";
 
@@ -17,6 +16,20 @@ interface PartnerSectionProps {
 }
 
 const CHESS_TACTICS_URL = "https://chesstactics-audio.netlify.app/";
+const WAVE_BARS = [
+  "h-3",
+  "h-5",
+  "h-8",
+  "h-4",
+  "h-9",
+  "h-6",
+  "h-10",
+  "h-5",
+  "h-7",
+  "h-4",
+  "h-6",
+  "h-3",
+];
 
 export function PartnerSection({ messages: t }: PartnerSectionProps) {
   const p = t.partner;
@@ -26,90 +39,61 @@ export function PartnerSection({ messages: t }: PartnerSectionProps) {
   return (
     <section
       id="partner-project"
-      className="relative overflow-hidden bg-gradient-to-b from-background via-emerald-950/5 to-background py-10 transition-colors sm:py-14 lg:py-16 dark:from-background dark:via-emerald-950/20 dark:to-background"
+      className="relative overflow-hidden bg-gradient-to-b from-background via-emerald-50/40 to-background py-10 transition-colors sm:py-14 lg:py-16 dark:from-background dark:via-emerald-950/20 dark:to-background"
       aria-labelledby="partner-project-heading"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="relative overflow-hidden rounded-3xl border border-emerald-500/30 bg-gradient-to-br from-emerald-950 via-slate-900 to-teal-950 p-6 text-white shadow-2xl sm:p-10 lg:p-12">
-          {/* Efekty świetlne tła */}
+        <div className="relative overflow-hidden rounded-3xl border border-emerald-700/20 bg-gradient-to-br from-emerald-50 via-white to-teal-50/90 p-6 text-slate-900 shadow-lg shadow-emerald-950/5 sm:p-10 lg:p-11 dark:border-emerald-500/30 dark:from-emerald-900 dark:via-emerald-950 dark:to-teal-950 dark:text-white dark:shadow-2xl">
+          {/* Subtelne poświaty tła */}
           <div
-            className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-emerald-500/15 blur-3xl"
+            className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-emerald-300/25 blur-3xl dark:bg-emerald-500/15"
             aria-hidden="true"
           />
           <div
-            className="pointer-events-none absolute -bottom-20 -left-20 h-72 w-72 rounded-full bg-teal-500/15 blur-3xl"
+            className="pointer-events-none absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-teal-300/25 blur-3xl dark:bg-teal-500/15"
             aria-hidden="true"
           />
 
-          <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
-            {/* Lewa kolumna: Treść, Badge i Link */}
+          <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
+            {/* Lewa kolumna: opis i główny przycisk CTA */}
             <div className="lg:col-span-7">
-              {/* Badges */}
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-900/60 px-3 py-1 text-xs font-bold tracking-wider text-emerald-300 uppercase">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-700/25 bg-emerald-100/90 px-3 py-1 text-xs font-bold tracking-wider text-emerald-950 uppercase dark:border-emerald-400/40 dark:bg-emerald-900/60 dark:text-emerald-200">
                   <Sparkles
-                    className="h-3.5 w-3.5 text-emerald-400"
+                    className="h-3.5 w-3.5 text-emerald-800 dark:text-emerald-300"
                     aria-hidden="true"
                   />
                   <span>{p.featureProject}</span>
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/10 px-3 py-1 text-xs font-bold tracking-wider text-amber-300 uppercase">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-600/30 bg-amber-100/80 px-3 py-1 text-xs font-bold tracking-wider text-amber-950 uppercase dark:border-amber-400/30 dark:bg-amber-500/15 dark:text-amber-200">
                   <ShieldCheck
-                    className="h-3.5 w-3.5 text-amber-400"
+                    className="h-3.5 w-3.5 text-amber-800 dark:text-amber-300"
                     aria-hidden="true"
                   />
                   <span>{p.radomBadge}</span>
                 </span>
               </div>
 
-              {/* Nagłówek */}
               <h2
                 id="partner-project-heading"
-                className="mt-4 text-2xl font-black tracking-tight text-white sm:text-3xl lg:text-4xl"
+                className="mt-4 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl lg:text-4xl dark:text-white"
               >
                 {p.title}{" "}
-                <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-300 bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-emerald-800 to-teal-700 bg-clip-text text-transparent dark:from-emerald-300 dark:to-teal-200">
                   {p.titleAccent}
                 </span>
               </h2>
 
-              {/* Opis */}
-              <p className="mt-3.5 text-sm leading-relaxed text-slate-200 sm:text-base">
+              <p className="mt-3.5 max-w-2xl text-sm leading-relaxed text-slate-700 sm:text-base dark:text-slate-100">
                 {p.lead}
               </p>
 
-              {/* Cechy aplikacji */}
-              <div className="mt-6 flex flex-wrap gap-2.5 sm:gap-3">
-                <span className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-950/60 px-3 py-1.5 text-xs font-semibold text-emerald-200">
-                  <Headphones
-                    className="h-3.5 w-3.5 text-emerald-400"
-                    aria-hidden="true"
-                  />
-                  <span>{p.featureBlindfold}</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-950/60 px-3 py-1.5 text-xs font-semibold text-emerald-200">
-                  <Volume2
-                    className="h-3.5 w-3.5 text-emerald-400"
-                    aria-hidden="true"
-                  />
-                  <span>{p.featureAudio}</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-950/60 px-3 py-1.5 text-xs font-semibold text-emerald-200">
-                  <Smartphone
-                    className="h-3.5 w-3.5 text-emerald-400"
-                    aria-hidden="true"
-                  />
-                  <span>{p.appNote}</span>
-                </span>
-              </div>
-
-              {/* Przycisk CTA */}
-              <div className="mt-7 flex flex-wrap items-center gap-4">
+              <div className="mt-6 flex flex-wrap items-center gap-4">
                 <a
                   href={CHESS_TACTICS_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-950/60 transition-all duration-200 hover:scale-[1.02] hover:from-emerald-400 hover:to-teal-500 hover:shadow-emerald-900/80"
+                  className="group inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-emerald-900/15 transition-all duration-200 hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-800"
                 >
                   <span>{p.cta}</span>
                   <ArrowUpRight
@@ -117,61 +101,60 @@ export function PartnerSection({ messages: t }: PartnerSectionProps) {
                     aria-hidden="true"
                   />
                 </a>
-                <span className="text-xs font-medium text-emerald-200/80">
+                <span className="text-xs font-semibold text-emerald-900 dark:text-emerald-100">
                   {p.appSubtitle}
                 </span>
               </div>
             </div>
 
-            {/* Prawa kolumna: Wizualna karta interfejsu (100% kluczy ze słownika, zero sztywnych tekstów) */}
+            {/* Prawa kolumna: zwarty panel audio z 3 cechami (bez dublowania opisu) */}
             <div className="lg:col-span-5">
-              <div className="relative rounded-2xl border border-emerald-500/30 bg-slate-950/80 p-5 shadow-inner backdrop-blur-xs sm:p-6">
-                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                  <div className="flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                    <span className="text-[11px] font-mono font-bold tracking-wider text-emerald-400 uppercase">
+              <div className="rounded-2xl border border-emerald-700/20 bg-white/85 p-5 shadow-sm backdrop-blur-xs sm:p-6 dark:border-emerald-400/25 dark:bg-emerald-950/60">
+                <div className="flex items-center justify-between gap-3 border-b border-emerald-700/15 pb-3.5 dark:border-emerald-400/20">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-700 text-white shadow-xs">
+                      <Mic className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <span className="text-xs font-bold tracking-wider text-emerald-900 uppercase dark:text-emerald-200">
                       {p.featureAudio}
                     </span>
                   </div>
-                  <span className="rounded-md border border-emerald-500/40 bg-emerald-950/70 px-2.5 py-0.5 text-[10px] font-mono font-bold text-amber-300">
-                    {p.radomBadge}
-                  </span>
+                  <div
+                    className="flex h-10 items-center gap-1"
+                    aria-hidden="true"
+                  >
+                    {WAVE_BARS.map((heightClass, idx) => (
+                      <span
+                        key={idx}
+                        className={`w-1 rounded-full bg-emerald-600/75 dark:bg-emerald-300/80 ${heightClass}`}
+                      />
+                    ))}
+                  </div>
                 </div>
 
-                <div className="mt-4 space-y-3 text-xs">
-                  <div className="rounded-lg border border-slate-800 bg-slate-900/90 p-3.5 text-slate-200">
-                    <div className="flex items-center gap-2 text-emerald-400 font-bold mb-1.5">
-                      <Volume2
-                        className="h-4 w-4 shrink-0"
-                        aria-hidden="true"
-                      />
-                      <span>{p.featureBlindfold}</span>
-                    </div>
-                    <p className="text-slate-300 text-xs leading-relaxed">
-                      {p.lead}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center justify-between rounded-lg border border-emerald-800/40 bg-emerald-950/40 p-3 text-emerald-200">
-                    <div className="flex items-center gap-2">
-                      <Radio
-                        className="h-4 w-4 text-emerald-400 shrink-0"
-                        aria-hidden="true"
-                      />
-                      <span className="font-semibold text-xs">
-                        {p.appSubtitle}
-                      </span>
-                    </div>
-                    <Mic
-                      className="h-4 w-4 text-teal-300 shrink-0"
+                <ul className="mt-4 space-y-2.5 text-sm font-semibold text-slate-800 dark:text-emerald-50">
+                  <li className="flex items-center gap-3 rounded-xl border border-emerald-700/15 bg-emerald-50/75 px-3.5 py-2.5 dark:border-emerald-400/20 dark:bg-emerald-900/40">
+                    <Headphones
+                      className="h-4 w-4 shrink-0 text-emerald-800 dark:text-emerald-300"
                       aria-hidden="true"
                     />
-                  </div>
-
-                  <div className="rounded-lg border border-emerald-700/50 bg-emerald-900/30 p-2.5 text-center font-bold text-emerald-300 text-xs">
-                    {p.appNote}
-                  </div>
-                </div>
+                    <span>{p.featureBlindfold}</span>
+                  </li>
+                  <li className="flex items-center gap-3 rounded-xl border border-emerald-700/15 bg-emerald-50/75 px-3.5 py-2.5 dark:border-emerald-400/20 dark:bg-emerald-900/40">
+                    <Volume2
+                      className="h-4 w-4 shrink-0 text-emerald-800 dark:text-emerald-300"
+                      aria-hidden="true"
+                    />
+                    <span>{p.featureAudio}</span>
+                  </li>
+                  <li className="flex items-center gap-3 rounded-xl border border-emerald-700/15 bg-emerald-50/75 px-3.5 py-2.5 dark:border-emerald-400/20 dark:bg-emerald-900/40">
+                    <Smartphone
+                      className="h-4 w-4 shrink-0 text-emerald-800 dark:text-emerald-300"
+                      aria-hidden="true"
+                    />
+                    <span>{p.appNote}</span>
+                  </li>
+                </ul>
               </div>
             </div>
           </div>

@@ -257,11 +257,11 @@ export function HeroSection({
         </div>
 
         {/* Dolna Karta: Manifest Ideowy */}
-        <div className="mt-6 rounded-3xl border border-emerald-900/15 bg-gradient-to-br from-emerald-900 via-emerald-950 to-slate-950 p-4 text-white shadow-xl sm:mt-8 sm:p-6 lg:mt-10 lg:p-8 dark:border-emerald-800/30">
+        <div className="mt-6 rounded-3xl border border-emerald-700/30 bg-gradient-to-br from-emerald-800 via-emerald-900 to-teal-950 p-4 text-white shadow-xl shadow-emerald-950/10 sm:mt-8 sm:p-6 lg:mt-10 lg:p-8 dark:border-emerald-800/40 dark:from-emerald-900 dark:via-emerald-950 dark:to-slate-950">
           <div className="grid gap-5 md:grid-cols-12 md:gap-7">
             <div className="md:col-span-6">
               {kicker && (
-                <div className="inline-flex items-center gap-1.5 text-xs font-bold tracking-widest text-amber-400 uppercase">
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold tracking-widest text-amber-300 uppercase">
                   <Quote className="h-4 w-4" aria-hidden="true" />
                   <span>{kicker}</span>
                 </div>
@@ -283,7 +283,7 @@ export function HeroSection({
                     {authorName}
                   </div>
                   {authorRole && (
-                    <div className="text-xs text-emerald-200/80">
+                    <div className="text-xs text-emerald-100">
                       {authorRole}
                     </div>
                   )}
@@ -292,7 +292,7 @@ export function HeroSection({
             </div>
 
             <div className="flex flex-col justify-between border-t border-white/10 pt-3.5 md:col-span-6 md:border-t-0 md:border-l md:pt-0 md:pl-7">
-              <p className="text-sm leading-relaxed text-emerald-100/90">
+              <p className="text-sm leading-relaxed text-emerald-50">
                 {sideText}
               </p>
 
